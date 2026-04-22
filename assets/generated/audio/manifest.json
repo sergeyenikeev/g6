@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2026-04-22T18:40:52.984Z",
+  "sampleRate": 44100,
+  "files": [
+    "step.wav",
+    "success.wav",
+    "error.wav",
+    "loop.wav"
+  ]
+}
