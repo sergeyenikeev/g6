@@ -1,0 +1,22 @@
+- generic [ref=e32]:
+  - banner [ref=e33]:
+    - generic [ref=e36]:
+      - generic [ref=e37]: "Замкни контур: Вырежи лишнее"
+      - generic [ref=e38]: Отсекайте лишнее и оставляйте синие точки внутри.
+    - button "Настройки" [ref=e39] [cursor=pointer]
+  - main [ref=e40]:
+    - generic [ref=e41]:
+      - article [ref=e42]:
+        - heading "Путь" [level=2] [ref=e43]
+        - paragraph [ref=e44]: Короткие вручную собранные задачи с ростом сложности.
+        - button "Путь" [ref=e45] [cursor=pointer]
+      - article [ref=e46]:
+        - heading "Бесконечный" [level=2] [ref=e47]
+        - paragraph [ref=e48]: Процедурные раскладки, локальный рекорд и быстрые серии.
+        - button "Бесконечный" [ref=e49] [cursor=pointer]
+      - button "Назад" [ref=e50] [cursor=pointer]
+  - complementary [ref=e51]:
+    - generic [ref=e52]: "Режим: mock"
+    - generic [ref=e53]: "Экран: mode"
+    - generic [ref=e54]: "Пауза: нет"
+    - generic [ref=e55]: "Реклама: готово"

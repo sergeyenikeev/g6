@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && node scripts/finalize-build.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "npm-run-all test:unit test:integration test:e2e",

@@ -1,5 +1,21 @@
 import { afterEach } from 'vitest';
 
+Object.defineProperty(window, 'matchMedia', {
+  writable: true,
+  value: (query: string) => ({
+    matches: query === '(pointer: fine)',
+    media: query,
+    onchange: null,
+    addListener() {},
+    removeListener() {},
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent() {
+      return false;
+    },
+  }),
+});
+
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
   value: () =>
     ({

@@ -1,5 +1,5 @@
 import { collectBoundaryContour, isConnectedCellSet } from '../core/geometry';
-import type { GridCell, PreparedLevel, Segment } from '../core/types';
+import type { GridCell, PrecisionGoal, PreparedLevel, Segment } from '../core/types';
 
 export interface LevelSource {
   id: string;
@@ -8,6 +8,7 @@ export interface LevelSource {
   difficulty: number;
   mask: string[];
   walls?: string[];
+  precisionGoal?: PrecisionGoal;
 }
 
 export function prepareLevel(source: LevelSource): PreparedLevel {
@@ -50,6 +51,7 @@ export function prepareLevel(source: LevelSource): PreparedLevel {
     hazards,
     walls: (source.walls ?? []).map(parseWall),
     idealCells,
+    ...(source.precisionGoal ? { precisionGoal: source.precisionGoal } : {}),
     idealContour,
     idealArea,
     idealPerimeter,

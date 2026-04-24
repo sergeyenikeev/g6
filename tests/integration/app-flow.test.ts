@@ -18,9 +18,15 @@ async function flush(): Promise<void> {
   await new Promise((resolve) => window.setTimeout(resolve, 20));
 }
 
+function setViewport(width: number, height: number): void {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: height });
+}
+
 describe('integration flow', () => {
   beforeEach(() => {
     localStorage.clear();
+    setViewport(1280, 720);
   });
 
   it('boots and calls ready in mock sdk', async () => {
@@ -71,5 +77,13 @@ describe('integration flow', () => {
 
     expect(window.__konturTestApi?.sdkDiagnostics?.().fullscreenCalls).toBe(1);
     expect(window.__konturTestApi?.state?.().screen).toBe('game');
+  });
+
+  it('shows the desktop compatibility overlay on a narrow viewport', async () => {
+    setViewport(1000, 560);
+    const root = await mountApp();
+
+    expect(root.textContent).toContain('Нужен широкий экран');
+    expect(window.__konturTestApi?.state?.().desktopSupported).toBe(false);
   });
 });

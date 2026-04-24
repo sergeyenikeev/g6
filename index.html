@@ -11,10 +11,41 @@
       content="Замыкайте контур по узлам сетки, оставляйте синие точки внутри и вырезайте лишнее."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script src="/sdk.js"></script>
     <title>Замкни контур: Вырежи лишнее</title>
   </head>
-  <body>
-    <div id="app"></div>
+  <body oncontextmenu="return false">
+    <div id="app">
+      <div
+        id="boot-fallback"
+        style="
+          min-height: 100vh;
+          display: grid;
+          place-items: center;
+          padding: 24px;
+          background: linear-gradient(180deg, #e6edf4 0%, #d7e1ea 100%);
+          color: #10253f;
+          font-family: 'Segoe UI', 'Trebuchet MS', 'Arial Nova', system-ui, sans-serif;
+          text-align: center;
+        "
+      >
+        <div style="max-width: 560px">
+          <div
+            style="
+              width: 52px;
+              height: 52px;
+              margin: 0 auto 18px;
+              border-radius: 16px;
+              background: linear-gradient(135deg, rgba(121, 211, 255, 0.92), rgba(255, 142, 107, 0.9));
+            "
+          ></div>
+          <h1 style="margin: 0 0 12px; font-size: 32px">Загрузка игры...</h1>
+          <p style="margin: 0; font-size: 18px; line-height: 1.45">
+            Если экран долго не меняется, обновите страницу.
+          </p>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

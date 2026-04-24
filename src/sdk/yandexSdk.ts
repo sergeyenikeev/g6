@@ -1,16 +1,35 @@
 import type { Logger } from '../debug/logger';
+import { loadLocalization, type SupportedLanguage } from '../localization/i18n';
 import { MockYandexSdk } from './mockYandex';
 import type { FullscreenAdResult, PlatformSdk, YandexGamesInstance } from './sdkTypes';
 
+const SDK_SRC = '/sdk.js';
+const SDK_SCRIPT_TIMEOUT_MS = 20_000;
+const SDK_INIT_TIMEOUT_MS = 20_000;
+
 export async function createPlatformSdk(logger: Logger): Promise<PlatformSdk> {
   const params = new URLSearchParams(window.location.search);
-  const forceMock = params.get('sdk') === 'mock' || !import.meta.env.PROD;
+  const requestedMode = params.get('sdk');
+  const forceYandex = requestedMode === 'yandex';
+  const forceMock = requestedMode === 'mock' || (!forceYandex && !import.meta.env.PROD);
+
   if (forceMock) {
     return new MockYandexSdk(logger);
   }
 
-  const instance = await initYandexInstance(logger);
-  return new YandexSdkAdapter(instance, logger);
+  try {
+    const instance = await initYandexInstance(logger);
+    const rawLanguage = readPlatformLanguage(instance);
+    const localization = loadLocalization(rawLanguage);
+    logger.info('sdk', 'Получен язык платформы.', {
+      platformLanguage: rawLanguage ?? 'ru',
+      gameLanguage: localization.language,
+    });
+    return new YandexSdkAdapter(instance, logger, localization.language, rawLanguage);
+  } catch (error) {
+    logger.error('sdk', 'Не удалось подготовить SDK платформы. Включён безопасный локальный режим.', error);
+    return new MockYandexSdk(logger);
+  }
 }
 
 async function initYandexInstance(logger: Logger): Promise<YandexGamesInstance> {
@@ -18,42 +37,121 @@ async function initYandexInstance(logger: Logger): Promise<YandexGamesInstance> 
   if (!window.YaGames) {
     throw new Error('SDK не найден после загрузки /sdk.js.');
   }
+
   logger.info('sdk', 'Инициализация YaGames.init().');
-  return window.YaGames.init();
+  return withTimeout(window.YaGames.init(), SDK_INIT_TIMEOUT_MS, 'Превышено ожидание YaGames.init().');
+}
+
+function readPlatformLanguage(ysdk: YandexGamesInstance): string {
+  return ysdk.environment.i18n.lang;
 }
 
 let scriptPromise: Promise<void> | null = null;
 
 function ensureSdkScript(logger: Logger): Promise<void> {
+  if (window.YaGames) {
+    return Promise.resolve();
+  }
+
   if (scriptPromise) {
     return scriptPromise;
   }
 
   scriptPromise = new Promise((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>('script[data-yandex-sdk="1"]');
-    if (existing) {
-      existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Повторная загрузка /sdk.js завершилась ошибкой.')), {
-        once: true,
-      });
-      return;
-    }
+    const existing = findSdkScriptElement();
+    const script = existing ?? document.createElement('script');
+    let settled = false;
 
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = '/sdk.js';
-    script.dataset.yandexSdk = '1';
-    script.addEventListener('load', () => {
-      logger.info('sdk', 'Загружен /sdk.js.');
+    const cleanup = () => {
+      window.clearTimeout(timeoutId);
+      window.clearInterval(pollId);
+      script.removeEventListener('load', onLoad);
+      script.removeEventListener('error', onError);
+    };
+
+    const finishResolve = () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      cleanup();
       resolve();
-    });
-    script.addEventListener('error', () => {
-      reject(new Error('Не удалось загрузить /sdk.js.'));
-    });
-    document.head.append(script);
+    };
+
+    const finishReject = (error: Error) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      cleanup();
+      scriptPromise = null;
+      reject(error);
+    };
+
+    const onLoad = () => {
+      logger.info('sdk', 'Загружен /sdk.js.');
+      if (window.YaGames) {
+        finishResolve();
+      }
+    };
+
+    const onError = () => {
+      finishReject(new Error('Не удалось загрузить /sdk.js.'));
+    };
+
+    const timeoutId = window.setTimeout(() => {
+      if (window.YaGames) {
+        finishResolve();
+        return;
+      }
+      finishReject(new Error('Превышено ожидание загрузки /sdk.js.'));
+    }, SDK_SCRIPT_TIMEOUT_MS);
+
+    const pollId = window.setInterval(() => {
+      if (window.YaGames) {
+        finishResolve();
+      }
+    }, 50);
+
+    script.addEventListener('load', onLoad);
+    script.addEventListener('error', onError);
+
+    if (!existing) {
+      script.async = true;
+      script.src = SDK_SRC;
+      script.dataset.yandexSdk = '1';
+      document.head.append(script);
+    }
   });
 
   return scriptPromise;
+}
+
+function findSdkScriptElement(): HTMLScriptElement | null {
+  return (
+    [...document.querySelectorAll<HTMLScriptElement>('script')].find(
+      (script) => script.src.endsWith(SDK_SRC) || script.src.includes(`${SDK_SRC}?`),
+    ) ?? null
+  );
+}
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timeoutId = window.setTimeout(() => {
+      reject(new Error(message));
+    }, timeoutMs);
+
+    promise.then(
+      (value) => {
+        window.clearTimeout(timeoutId);
+        resolve(value);
+      },
+      (error) => {
+        window.clearTimeout(timeoutId);
+        reject(error);
+      },
+    );
+  });
 }
 
 class YandexSdkAdapter implements PlatformSdk {
@@ -61,10 +159,14 @@ class YandexSdkAdapter implements PlatformSdk {
 
   private instance: YandexGamesInstance;
   private logger: Logger;
+  private language: SupportedLanguage;
+  private rawLanguage: string | undefined;
 
-  constructor(instance: YandexGamesInstance, logger: Logger) {
+  constructor(instance: YandexGamesInstance, logger: Logger, language: SupportedLanguage, rawLanguage: string | undefined) {
     this.instance = instance;
     this.logger = logger;
+    this.language = language;
+    this.rawLanguage = rawLanguage;
   }
 
   async init(): Promise<void> {
@@ -74,6 +176,10 @@ class YandexSdkAdapter implements PlatformSdk {
   loadingReady(): void {
     this.instance.features?.LoadingAPI?.ready?.();
     this.logger.info('sdk', 'Вызван LoadingAPI.ready().');
+  }
+
+  getLanguage(): SupportedLanguage {
+    return this.language;
   }
 
   startGameplay(): void {
@@ -118,6 +224,8 @@ class YandexSdkAdapter implements PlatformSdk {
   diagnostics(): Record<string, unknown> {
     return {
       mode: this.mode,
+      language: this.language,
+      platformLanguage: this.rawLanguage ?? null,
     };
   }
 }

@@ -13,6 +13,26 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/?sdk=mock', { waitUntil: 'networkidle' });
 });
 
+test('blocks the browser context menu on right click', async ({ page }) => {
+  const prevented = await page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        document.addEventListener('contextmenu', (event) => resolve(event.defaultPrevented), {
+          once: true,
+        });
+        document.body.dispatchEvent(
+          new MouseEvent('contextmenu', {
+            bubbles: true,
+            cancelable: true,
+            button: 2,
+          }),
+        );
+      }),
+  );
+
+  expect(prevented).toBe(true);
+});
+
 test('keeps gameplay readable across desktop resolutions', async ({ page }) => {
   for (const viewport of resolutions) {
     await page.setViewportSize(viewport);
@@ -54,6 +74,40 @@ test('keeps gameplay readable across desktop resolutions', async ({ page }) => {
 test('renders only Russian text in the visible UI', async ({ page }) => {
   const text = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
   expect(text).not.toMatch(/[A-Za-z]{2,}/);
+});
+
+test('settings sound controls unlock audio and toggle music', async ({ page }) => {
+  await page.locator('[data-action="settings"]').click();
+
+  await expect
+    .poll(() => page.evaluate(() => window.__konturTestApi?.audioDiagnostics?.().unlocked ?? false))
+    .toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => window.__konturTestApi?.audioDiagnostics?.().musicActive ?? false))
+    .toBe(true);
+
+  await page.locator('[data-toggle="musicEnabled"]').click();
+  await expect
+    .poll(() => page.evaluate(() => window.__konturTestApi?.audioDiagnostics?.().musicActive ?? true))
+    .toBe(false);
+
+  await page.locator('[data-toggle="musicEnabled"]').click();
+  await expect
+    .poll(() => page.evaluate(() => window.__konturTestApi?.audioDiagnostics?.().musicActive ?? false))
+    .toBe(true);
+});
+
+test('shows a desktop-only guard below the minimum supported viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 560 });
+  await page.goto('/?sdk=mock', { waitUntil: 'networkidle' });
+
+  const guard = page.locator('[data-role="desktop-guard"]');
+  await expect(guard).toBeVisible();
+  await expect(guard).toContainText('Нужен широкий экран');
+
+  await page.setViewportSize({ width: 1024, height: 576 });
+  await page.waitForTimeout(50);
+  await expect(guard).toBeHidden();
 });
 
 test('allows solving a level with real mouse input', async ({ page }) => {

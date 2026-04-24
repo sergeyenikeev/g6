@@ -36,7 +36,6 @@ body,
 }
 
 body {
-  min-width: 1024px;
   overflow: hidden;
 }
 
@@ -302,10 +301,14 @@ button {
   position: relative;
   height: 100%;
   min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+  gap: var(--panel-gap);
 }
 
 .board-panel {
   position: relative;
+  min-width: 0;
   height: 100%;
   overflow: hidden;
   padding: 14px;
@@ -322,15 +325,17 @@ button {
 }
 
 .side-panel {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  width: min(320px, 29vw);
+  min-height: 0;
   display: grid;
-  gap: 14px;
-  z-index: 2;
-  max-height: calc(100% - 36px);
+  align-content: start;
+  gap: 12px;
+  max-height: 100%;
   overflow: auto;
+}
+
+.side-panel .side-card {
+  padding: 20px;
+  border-radius: 24px;
 }
 
 .legend-card {
@@ -339,7 +344,8 @@ button {
 }
 
 .legend-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   color: var(--ink-soft);
@@ -407,6 +413,10 @@ button {
   width: min(560px, 100%);
   display: grid;
   gap: 14px;
+}
+
+.unsupported-card {
+  width: min(520px, 100%);
 }
 
 .metrics-card {

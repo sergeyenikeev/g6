@@ -1,4 +1,5 @@
 import type { Logger } from '../debug/logger';
+import { DEFAULT_LANGUAGE } from '../localization/i18n';
 import type { FullscreenAdResult, PlatformSdk } from './sdkTypes';
 
 export class MockYandexSdk implements PlatformSdk {
@@ -24,6 +25,10 @@ export class MockYandexSdk implements PlatformSdk {
   loadingReady(): void {
     this.readyCalled = true;
     this.logger.info('sdk', 'Вызван ready в макете.');
+  }
+
+  getLanguage(): typeof DEFAULT_LANGUAGE {
+    return DEFAULT_LANGUAGE;
   }
 
   startGameplay(): void {
@@ -63,6 +68,7 @@ export class MockYandexSdk implements PlatformSdk {
       nextAdDelay: this.nextAdDelay,
       nextAdShown: this.nextAdShown,
       fullscreenCalls: this.fullscreenCalls,
+      language: DEFAULT_LANGUAGE,
     };
   }
 

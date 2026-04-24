@@ -121,4 +121,15 @@ export class AudioEngine {
     this.context?.resume().catch(() => undefined);
     this.startMusic();
   }
+
+  diagnostics(): Record<string, unknown> {
+    return {
+      unlocked: this.unlocked,
+      hasContext: Boolean(this.context),
+      contextState: this.context?.state ?? 'none',
+      musicActive: this.musicInterval !== null,
+      soundEnabled: this.preferences.soundEnabled,
+      musicEnabled: this.preferences.musicEnabled,
+    };
+  }
 }

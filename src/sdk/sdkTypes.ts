@@ -1,3 +1,5 @@
+import type { SupportedLanguage } from '../localization/i18n';
+
 export interface FullscreenAdResult {
   shown: boolean;
   error?: unknown;
@@ -7,6 +9,7 @@ export interface PlatformSdk {
   mode: 'mock' | 'yandex';
   init(): Promise<void>;
   loadingReady(): void;
+  getLanguage(): SupportedLanguage;
   startGameplay(): void;
   stopGameplay(): void;
   showFullscreenAdv(): Promise<FullscreenAdResult>;
@@ -15,6 +18,11 @@ export interface PlatformSdk {
 }
 
 export interface YandexGamesInstance {
+  environment: {
+    i18n: {
+      lang: string;
+    };
+  };
   features?: {
     LoadingAPI?: {
       ready?: () => void;

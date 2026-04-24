@@ -51,7 +51,7 @@ export class AppView {
         <main class="screen ${state.screen}">
           ${renderScreen(state)}
         </main>
-        ${renderOverlay(state)}
+        ${renderModalLayer(state)}
         ${renderDebug(state)}
       </div>
     `;
@@ -217,10 +217,18 @@ function renderGame(state: AppState): string {
             <span>${STRINGS.game.score}</span>
             <strong>${session.totalScore}</strong>
           </div>
-          <div class="metric">
+          <div class="metric metric-notice">
             <span>${STRINGS.game.compactness}</span>
             <strong>${session.notice}</strong>
           </div>
+          ${
+            session.level.precisionGoal
+              ? `<div class="metric">
+                  <span>${STRINGS.game.wasteLimit}</span>
+                  <strong>${session.level.precisionGoal.extraArea}/${session.level.precisionGoal.extraPerimeter}</strong>
+                </div>`
+              : ''
+          }
         </div>
         <div class="side-card legend-card">
           <div class="legend-row"><span class="legend-dot blue"></span>${STRINGS.game.hintTargets}</div>
@@ -306,6 +314,23 @@ function renderOverlay(state: AppState): string {
       </section>
     </div>
   `;
+}
+
+function renderModalLayer(state: AppState): string {
+  if (!state.desktopSupported) {
+    return `
+      <div class="overlay-backdrop">
+        <section class="overlay-card unsupported-card" data-layout-role="unsupported-card" data-role="desktop-guard">
+          <h2>${STRINGS.unsupported.title}</h2>
+          <p>${STRINGS.unsupported.line1}</p>
+          <p>${STRINGS.unsupported.line2}</p>
+          <p>${STRINGS.unsupported.line3}</p>
+        </section>
+      </div>
+    `;
+  }
+
+  return renderOverlay(state);
 }
 
 function renderDebug(state: AppState): string {

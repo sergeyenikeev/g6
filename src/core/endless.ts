@@ -1,5 +1,5 @@
 import { clamp, collectBoundaryContour, isConnectedCellSet } from './geometry';
-import type { GridCell, PreparedLevel, Segment } from './types';
+import type { GridCell, PrecisionGoal, PreparedLevel, Segment } from './types';
 
 interface RandomGenerator {
   (): number;
@@ -11,11 +11,12 @@ export function createEndlessLevel(seed: number, stage: number): PreparedLevel {
   const height = clamp(6 + Math.floor(stage / 5), 6, 9);
   const idealCells = buildMask(width, height, stage, random);
   const targets = pickCells(idealCells, Math.min(2 + Math.floor(stage / 4), 5), random);
-  const hazards = buildHazards(width, height, idealCells, 3 + Math.floor(stage / 3), random);
-  const walls = buildWalls(width, height, idealCells, Math.floor(stage / 3), random);
+  const hazards = buildHazards(width, height, idealCells, 3 + Math.floor(stage / 2), random);
+  const walls = buildWalls(width, height, idealCells, wallCountForStage(stage), random);
   const idealContour = collectBoundaryContour(idealCells);
   const idealArea = idealCells.length;
   const idealPerimeter = countPerimeter(idealCells);
+  const precisionGoal = precisionGoalForStage(stage);
 
   return {
     id: `endless-${seed}`,
@@ -27,10 +28,22 @@ export function createEndlessLevel(seed: number, stage: number): PreparedLevel {
     hazards,
     walls,
     idealCells,
+    precisionGoal,
     idealContour,
     idealArea,
     idealPerimeter,
   };
+}
+
+function precisionGoalForStage(stage: number): PrecisionGoal {
+  return {
+    extraArea: clamp(9 - Math.floor(stage / 2), 3, 9),
+    extraPerimeter: clamp(12 - Math.floor(stage / 3) * 2, 4, 12),
+  };
+}
+
+function wallCountForStage(stage: number): number {
+  return stage < 2 ? 0 : 1 + Math.floor((stage - 2) / 3);
 }
 
 function buildMask(width: number, height: number, stage: number, random: RandomGenerator): GridCell[] {

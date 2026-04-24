@@ -26,6 +26,7 @@ export interface SessionState {
 export interface AppState {
   booted: boolean;
   readySent: boolean;
+  desktopSupported: boolean;
   screen: Screen;
   overlay: Overlay;
   paused: boolean;
@@ -48,6 +49,7 @@ export type AppAction =
   | { type: 'open-menu' }
   | { type: 'open-mode' }
   | { type: 'set-overlay'; overlay: Overlay }
+  | { type: 'set-desktop-support'; supported: boolean }
   | { type: 'set-pause'; paused: boolean }
   | { type: 'set-ready-sent' }
   | { type: 'set-save'; save: SaveData }
@@ -81,6 +83,7 @@ export function createInitialState(): AppState {
   return {
     booted: false,
     readySent: false,
+    desktopSupported: true,
     screen: 'loading',
     overlay: 'none',
     paused: false,
@@ -140,6 +143,11 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         overlay: action.overlay,
+      };
+    case 'set-desktop-support':
+      return {
+        ...state,
+        desktopSupported: action.supported,
       };
     case 'set-pause':
       return {

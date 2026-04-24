@@ -1,5 +1,14 @@
 import { prepareLevel } from './levelDsl';
 
+const PRECISION_GOALS = {
+  gentle: { extraArea: 8, extraPerimeter: 10 },
+  shaped: { extraArea: 6, extraPerimeter: 8 },
+  compact: { extraArea: 5, extraPerimeter: 8 },
+  tight: { extraArea: 4, extraPerimeter: 6 },
+  strict: { extraArea: 3, extraPerimeter: 6 },
+  sharp: { extraArea: 2, extraPerimeter: 4 },
+};
+
 export const PATH_LEVELS = [
   prepareLevel({
     id: 'p01',
@@ -73,6 +82,7 @@ export const PATH_LEVELS = [
     id: 'p06',
     title: 'Лестница',
     difficulty: 6,
+    precisionGoal: PRECISION_GOALS.gentle,
     mask: [
       '.........',
       '..b#.....',
@@ -81,11 +91,13 @@ export const PATH_LEVELS = [
       '......r..',
       '.........',
     ],
+    walls: ['7,1>7,2'],
   }),
   prepareLevel({
     id: 'p07',
     title: 'Полка',
     difficulty: 7,
+    precisionGoal: PRECISION_GOALS.gentle,
     mask: [
       '.........',
       '..bbb....',
@@ -94,11 +106,13 @@ export const PATH_LEVELS = [
       '.........',
       '.........',
     ],
+    walls: ['6,1>6,2'],
   }),
   prepareLevel({
     id: 'p08',
     title: 'Дуга',
     difficulty: 8,
+    precisionGoal: PRECISION_GOALS.gentle,
     mask: [
       '.........',
       '..bb.....',
@@ -107,11 +121,13 @@ export const PATH_LEVELS = [
       '.........',
       '.........',
     ],
+    walls: ['6,1>6,2'],
   }),
   prepareLevel({
     id: 'p09',
     title: 'Поворот',
     difficulty: 9,
+    precisionGoal: PRECISION_GOALS.shaped,
     mask: [
       '.........',
       '..b##....',
@@ -120,11 +136,13 @@ export const PATH_LEVELS = [
       '......r..',
       '.........',
     ],
+    walls: ['6,1>6,2'],
   }),
   prepareLevel({
     id: 'p10',
     title: 'Каскад',
     difficulty: 10,
+    precisionGoal: PRECISION_GOALS.shaped,
     mask: [
       '..........',
       '..bb......',
@@ -133,11 +151,13 @@ export const PATH_LEVELS = [
       '..........',
       '..........',
     ],
+    walls: ['7,2>7,3'],
   }),
   prepareLevel({
     id: 'p11',
     title: 'Ответвление',
     difficulty: 11,
+    precisionGoal: PRECISION_GOALS.shaped,
     mask: [
       '..........',
       '..b##.....',
@@ -146,11 +166,13 @@ export const PATH_LEVELS = [
       '..........',
       '..........',
     ],
+    walls: ['6,1>6,2'],
   }),
   prepareLevel({
     id: 'p12',
     title: 'Носик',
     difficulty: 12,
+    precisionGoal: PRECISION_GOALS.shaped,
     mask: [
       '..........',
       '...b#.....',
@@ -159,11 +181,13 @@ export const PATH_LEVELS = [
       '..........',
       '..........',
     ],
+    walls: ['6,1>6,2'],
   }),
   prepareLevel({
     id: 'p13',
     title: 'Сжатие',
     difficulty: 13,
+    precisionGoal: PRECISION_GOALS.compact,
     mask: [
       '..........',
       '..bbb.....',
@@ -177,6 +201,7 @@ export const PATH_LEVELS = [
     id: 'p14',
     title: 'Перекос',
     difficulty: 14,
+    precisionGoal: PRECISION_GOALS.compact,
     mask: [
       '..........',
       '.r........',
@@ -190,6 +215,7 @@ export const PATH_LEVELS = [
     id: 'p15',
     title: 'Скоба',
     difficulty: 15,
+    precisionGoal: PRECISION_GOALS.compact,
     mask: [
       '..........',
       '..b##.....',
@@ -203,6 +229,7 @@ export const PATH_LEVELS = [
     id: 'p16',
     title: 'Тесный ход',
     difficulty: 16,
+    precisionGoal: PRECISION_GOALS.compact,
     mask: [
       '..........',
       '..bb#.....',
@@ -216,6 +243,7 @@ export const PATH_LEVELS = [
     id: 'p17',
     title: 'Шаги',
     difficulty: 17,
+    precisionGoal: PRECISION_GOALS.compact,
     mask: [
       '..........',
       '..b#......',
@@ -229,6 +257,7 @@ export const PATH_LEVELS = [
     id: 'p18',
     title: 'Рукоять',
     difficulty: 18,
+    precisionGoal: PRECISION_GOALS.compact,
     mask: [
       '..........',
       '..bbb.....',
@@ -242,6 +271,7 @@ export const PATH_LEVELS = [
     id: 'p19',
     title: 'Тихая стенка',
     difficulty: 19,
+    precisionGoal: PRECISION_GOALS.tight,
     mask: [
       '..........',
       '..bb......',
@@ -256,6 +286,7 @@ export const PATH_LEVELS = [
     id: 'p20',
     title: 'Сквозняк',
     difficulty: 20,
+    precisionGoal: PRECISION_GOALS.tight,
     mask: [
       '..........',
       '..b##.....',
@@ -270,6 +301,7 @@ export const PATH_LEVELS = [
     id: 'p21',
     title: 'Левый упор',
     difficulty: 21,
+    precisionGoal: PRECISION_GOALS.tight,
     mask: [
       '..........',
       '...bb.....',
@@ -284,6 +316,7 @@ export const PATH_LEVELS = [
     id: 'p22',
     title: 'Отсечка',
     difficulty: 22,
+    precisionGoal: PRECISION_GOALS.tight,
     mask: [
       '..........',
       '..b##.....',
@@ -298,6 +331,7 @@ export const PATH_LEVELS = [
     id: 'p23',
     title: 'Сужение',
     difficulty: 23,
+    precisionGoal: PRECISION_GOALS.tight,
     mask: [
       '..........',
       '..bbb.....',
@@ -312,6 +346,7 @@ export const PATH_LEVELS = [
     id: 'p24',
     title: 'Трапеция',
     difficulty: 24,
+    precisionGoal: PRECISION_GOALS.tight,
     mask: [
       '..........',
       '...bb.....',
@@ -326,6 +361,7 @@ export const PATH_LEVELS = [
     id: 'p25',
     title: 'Ложный простор',
     difficulty: 25,
+    precisionGoal: PRECISION_GOALS.strict,
     mask: [
       '..........',
       '..b###....',
@@ -340,6 +376,7 @@ export const PATH_LEVELS = [
     id: 'p26',
     title: 'Двойной обход',
     difficulty: 26,
+    precisionGoal: PRECISION_GOALS.strict,
     mask: [
       '..........',
       '..bb......',
@@ -354,6 +391,7 @@ export const PATH_LEVELS = [
     id: 'p27',
     title: 'Отметка',
     difficulty: 27,
+    precisionGoal: PRECISION_GOALS.strict,
     mask: [
       '...........',
       '..bbb......',
@@ -368,6 +406,7 @@ export const PATH_LEVELS = [
     id: 'p28',
     title: 'Резкий крюк',
     difficulty: 28,
+    precisionGoal: PRECISION_GOALS.strict,
     mask: [
       '...........',
       '..b###.....',
@@ -382,6 +421,7 @@ export const PATH_LEVELS = [
     id: 'p29',
     title: 'Окошко слева',
     difficulty: 29,
+    precisionGoal: PRECISION_GOALS.strict,
     mask: [
       '...........',
       '....bb.....',
@@ -396,6 +436,7 @@ export const PATH_LEVELS = [
     id: 'p30',
     title: 'Ступень вниз',
     difficulty: 30,
+    precisionGoal: PRECISION_GOALS.strict,
     mask: [
       '...........',
       '..b##......',
@@ -410,6 +451,7 @@ export const PATH_LEVELS = [
     id: 'p31',
     title: 'Шпиль',
     difficulty: 31,
+    precisionGoal: PRECISION_GOALS.sharp,
     mask: [
       '...........',
       '....b......',
@@ -424,6 +466,7 @@ export const PATH_LEVELS = [
     id: 'p32',
     title: 'Плотный поворот',
     difficulty: 32,
+    precisionGoal: PRECISION_GOALS.sharp,
     mask: [
       '...........',
       '..bb#......',
@@ -438,6 +481,7 @@ export const PATH_LEVELS = [
     id: 'p33',
     title: 'Левый шум',
     difficulty: 33,
+    precisionGoal: PRECISION_GOALS.sharp,
     mask: [
       '...........',
       '...bbb.....',
@@ -452,6 +496,7 @@ export const PATH_LEVELS = [
     id: 'p34',
     title: 'Правый шум',
     difficulty: 34,
+    precisionGoal: PRECISION_GOALS.sharp,
     mask: [
       '...........',
       '..bbb......',
@@ -466,6 +511,7 @@ export const PATH_LEVELS = [
     id: 'p35',
     title: 'Выступ',
     difficulty: 35,
+    precisionGoal: PRECISION_GOALS.sharp,
     mask: [
       '...........',
       '..bb##.....',
@@ -480,6 +526,7 @@ export const PATH_LEVELS = [
     id: 'p36',
     title: 'Чистый разрез',
     difficulty: 36,
+    precisionGoal: PRECISION_GOALS.sharp,
     mask: [
       '...........',
       '..bbb......',

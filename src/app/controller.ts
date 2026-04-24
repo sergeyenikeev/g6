@@ -10,11 +10,13 @@ import { AudioEngine } from '../audio/audioEngine';
 import { checkStep, validateContour } from '../core/contour';
 import { createEndlessLevel } from '../core/endless';
 import { samePoint } from '../core/geometry';
+import { isDesktopRuntimeSupported } from '../core/runtimeSupport';
 import { applyScoring } from '../core/scoring';
 import type { GridPoint, LevelResultSnapshot, Mode, PreparedLevel, SaveData, SavePreferences } from '../core/types';
 import { installGlobalErrorHooks } from '../debug/errorHooks';
 import { createLogger } from '../debug/logger';
 import { PATH_LEVELS } from '../levels/pathLevels';
+import { loadLocalization } from '../localization/i18n';
 import { STRINGS } from '../localization/strings';
 import { createDefaultSave, loadSave, resetSave, saveSave } from '../storage/saveStore';
 import { MockYandexSdk } from '../sdk/mockYandex';
@@ -37,9 +39,9 @@ export class AppController {
     this.logger = createLogger(debugEnabled);
     this.audio = new AudioEngine(createDefaultSave().preferences, this.logger);
     this.view = new AppView(root, {
-      onPlay: () => this.dispatch({ type: 'open-mode' }),
-      onOpenHowTo: () => this.dispatch({ type: 'set-overlay', overlay: 'howto' }),
-      onOpenSettings: () => this.dispatch({ type: 'set-overlay', overlay: 'settings' }),
+      onPlay: () => this.openModeSelect(),
+      onOpenHowTo: () => this.openOverlay('howto'),
+      onOpenSettings: () => this.openOverlay('settings'),
       onStartPath: () => void this.startPathMode(),
       onStartEndless: () => void this.startEndlessMode(),
       onBackToMenu: () => void this.goToMenu('return-menu'),
@@ -65,6 +67,12 @@ export class AppController {
     this.view.render(this.state);
     this.sdk = await createPlatformSdk(this.logger);
     await this.sdk.init();
+    const localization = loadLocalization(this.sdk.getLanguage());
+    document.documentElement.lang = localization.language;
+    this.logger.info('sdk', 'Локализация загружена.', {
+      language: localization.language,
+      titleLength: localization.strings.title.length,
+    });
     const save = loadSave();
     this.audio.setPreferences(save.preferences);
     this.dispatch({
@@ -74,6 +82,7 @@ export class AppController {
       debugEnabled: this.logger.debugEnabled,
       adPolicy: createAdPolicyState(),
     });
+    this.updateDesktopSupport();
 
     this.sdk.subscribePauseResume(
       () => this.setPaused(true),
@@ -85,11 +94,34 @@ export class AppController {
     });
 
     window.addEventListener('resize', () => {
+      this.updateDesktopSupport();
       this.view.redrawBoard(this.state);
     });
 
     this.sendReadyOnce();
     this.installTestApi();
+  }
+
+  private openModeSelect(): void {
+    this.dispatch({ type: 'open-mode' });
+    this.previewUiAudio();
+  }
+
+  private openOverlay(overlay: 'howto' | 'settings'): void {
+    this.dispatch({ type: 'set-overlay', overlay });
+    this.previewUiAudio();
+  }
+
+  private previewUiAudio(): void {
+    void this.audio
+      .unlock()
+      .then(() => {
+        this.syncGameplayAndAudio();
+        this.audio.play('ui');
+      })
+      .catch((error: unknown) => {
+        this.logger.warn('audio', 'Не удалось подготовить звук интерфейса.', error);
+      });
   }
 
   private dispatch(action: AppAction): void {
@@ -136,12 +168,18 @@ export class AppController {
   }
 
   private async startPathMode(): Promise<void> {
+    if (!this.state.desktopSupported) {
+      return;
+    }
     await this.audio.unlock();
     const levelIndex = Math.max(0, this.state.save.pathUnlocked - 1);
     this.startSession('path', getPathLevel(levelIndex), levelIndex, null, 0);
   }
 
   private async startEndlessMode(): Promise<void> {
+    if (!this.state.desktopSupported) {
+      return;
+    }
     await this.audio.unlock();
     const seed = Date.now() % 100_000;
     const level = createEndlessLevel(seed, 0);
@@ -449,11 +487,10 @@ export class AppController {
         [key]: !this.state.save.preferences[key],
       },
     };
-    this.audio.play('ui');
     this.audio.setPreferences(save.preferences);
     saveSave(save);
     this.dispatch({ type: 'set-save', save });
-    this.syncGameplayAndAudio();
+    this.previewUiAudio();
   }
 
   private resetProgress(): void {
@@ -470,11 +507,20 @@ export class AppController {
     this.dispatch({ type: 'set-pause', paused });
   }
 
+  private updateDesktopSupport(): void {
+    const supported = isDesktopRuntimeSupported(window);
+    if (supported === this.state.desktopSupported) {
+      return;
+    }
+    this.dispatch({ type: 'set-desktop-support', supported });
+  }
+
   private syncGameplayAndAudio(): void {
     if (!this.sdk) {
       return;
     }
-    const shouldRunGameplay = this.state.screen === 'game' && this.state.overlay === 'none' && !this.state.paused;
+    const shouldRunGameplay =
+      this.state.desktopSupported && this.state.screen === 'game' && this.state.overlay === 'none' && !this.state.paused;
     if (shouldRunGameplay && !this.gameplayActive) {
       this.sdk.startGameplay();
       this.gameplayActive = true;
@@ -483,7 +529,7 @@ export class AppController {
       this.gameplayActive = false;
     }
 
-    if (this.state.paused) {
+    if (this.state.paused || !this.state.desktopSupported) {
       this.audio.pauseAll();
       return;
     }
@@ -519,6 +565,7 @@ export class AppController {
       idealPixels: () =>
         this.state.session?.level.idealContour.map((point) => this.view.renderer.pointToPixel(point)) ?? [],
       sdkDiagnostics: () => this.sdk?.diagnostics() ?? {},
+      audioDiagnostics: () => this.audio.diagnostics(),
       setMockAdScenario: (delayMs: number, shown: boolean) => {
         if (this.sdk instanceof MockYandexSdk) {
           this.sdk.setNextAdScenario(delayMs, shown);
@@ -534,6 +581,8 @@ function messageForReason(reason: ReturnType<typeof validateContour>['reason'] |
       return STRINGS.status.missedTarget;
     case 'contains-hazard':
       return STRINGS.status.containedHazard;
+    case 'too-loose':
+      return STRINGS.status.tooLoose;
     case 'blocked-edge':
       return STRINGS.status.blockedEdge;
     case 'self-touch':

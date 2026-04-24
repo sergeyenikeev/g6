@@ -19,4 +19,13 @@ describe('endless generator', () => {
 
     expect(result.valid).toBe(true);
   });
+
+  it('tightens precision and adds walls across stages', () => {
+    const early = createEndlessLevel(777, 0);
+    const later = createEndlessLevel(777, 8);
+
+    expect(early.precisionGoal?.extraArea).toBeGreaterThan(later.precisionGoal?.extraArea ?? 0);
+    expect(early.walls).toHaveLength(0);
+    expect(later.walls.length).toBeGreaterThan(0);
+  });
 });

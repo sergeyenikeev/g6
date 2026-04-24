@@ -11,7 +11,8 @@ export type ValidationReason =
   | 'invalid-step'
   | 'self-touch'
   | 'missed-target'
-  | 'contains-hazard';
+  | 'contains-hazard'
+  | 'too-loose';
 
 export interface GridPoint {
   x: number;
@@ -28,6 +29,11 @@ export interface Segment {
   to: GridPoint;
 }
 
+export interface PrecisionGoal {
+  extraArea: number;
+  extraPerimeter: number;
+}
+
 export interface LevelDefinition {
   id: string;
   title: string;
@@ -39,6 +45,7 @@ export interface LevelDefinition {
   hazards: GridCell[];
   walls: Segment[];
   idealCells: GridCell[];
+  precisionGoal?: PrecisionGoal;
 }
 
 export interface PreparedLevel extends LevelDefinition {

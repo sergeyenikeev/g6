@@ -12,7 +12,7 @@ import type { GridPoint, PreparedLevel, ValidationReason, ValidationResult } fro
 
 export interface StepCheck {
   allowed: boolean;
-  reason?: Exclude<ValidationReason, 'missed-target' | 'contains-hazard' | 'empty'>;
+  reason?: Exclude<ValidationReason, 'missed-target' | 'contains-hazard' | 'empty' | 'too-loose'>;
   closesLoop?: boolean;
 }
 
@@ -122,6 +122,24 @@ export function validateContour(contour: GridPoint[], level: PreparedLevel): Val
     });
   }
 
+  const extraArea = Math.max(0, area - level.idealArea);
+  const extraPerimeter = Math.max(0, perimeter - level.idealPerimeter);
+
+  if (
+    level.precisionGoal &&
+    (extraArea > level.precisionGoal.extraArea || extraPerimeter > level.precisionGoal.extraPerimeter)
+  ) {
+    return makeInvalid('too-loose', {
+      area,
+      perimeter,
+      containedTargets,
+      missedTargets,
+      containedHazards,
+      extraArea,
+      extraPerimeter,
+    });
+  }
+
   return {
     valid: true,
     containedTargets,
@@ -129,8 +147,8 @@ export function validateContour(contour: GridPoint[], level: PreparedLevel): Val
     containedHazards: 0,
     area,
     perimeter,
-    extraArea: Math.max(0, area - level.idealArea),
-    extraPerimeter: Math.max(0, perimeter - level.idealPerimeter),
+    extraArea,
+    extraPerimeter,
     medal: 'нет',
     score: 0,
   };
@@ -138,10 +156,10 @@ export function validateContour(contour: GridPoint[], level: PreparedLevel): Val
 
 function makeInvalid(
   reason: ValidationReason,
-  metrics?: Pick<
+  metrics?: Partial<Pick<
     ValidationResult,
-    'area' | 'perimeter' | 'containedTargets' | 'missedTargets' | 'containedHazards'
-  >,
+    'area' | 'perimeter' | 'containedTargets' | 'missedTargets' | 'containedHazards' | 'extraArea' | 'extraPerimeter'
+  >>,
 ): ValidationResult {
   return {
     valid: false,
@@ -151,8 +169,8 @@ function makeInvalid(
     containedHazards: metrics?.containedHazards ?? 0,
     area: metrics?.area ?? 0,
     perimeter: metrics?.perimeter ?? 0,
-    extraArea: 0,
-    extraPerimeter: 0,
+    extraArea: metrics?.extraArea ?? 0,
+    extraPerimeter: metrics?.extraPerimeter ?? 0,
     medal: 'нет',
     score: 0,
   };
