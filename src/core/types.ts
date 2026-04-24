@@ -8,11 +8,14 @@ export type ValidationReason =
   | 'too-short'
   | 'empty'
   | 'blocked-edge'
+  | 'blocked-node'
   | 'invalid-step'
   | 'self-touch'
   | 'missed-target'
   | 'contains-hazard'
-  | 'too-loose';
+  | 'too-loose'
+  | 'missed-required-node'
+  | 'missed-required-edge';
 
 export interface GridPoint {
   x: number;
@@ -44,6 +47,9 @@ export interface LevelDefinition {
   targets: GridCell[];
   hazards: GridCell[];
   walls: Segment[];
+  blockedNodes: GridPoint[];
+  requiredNodes: GridPoint[];
+  requiredEdges: Segment[];
   idealCells: GridCell[];
   precisionGoal?: PrecisionGoal;
 }
@@ -60,6 +66,9 @@ export interface ValidationResult {
   containedTargets: number;
   missedTargets: number;
   containedHazards: number;
+  touchedBlockedNodes: number;
+  missedRequiredNodes: number;
+  missedRequiredEdges: number;
   area: number;
   perimeter: number;
   extraArea: number;
@@ -100,6 +109,10 @@ export interface LevelResultSnapshot {
   perimeter: number;
   extraArea: number;
   extraPerimeter: number;
+  requiredNodesCompleted: number;
+  requiredNodesTotal: number;
+  requiredEdgesCompleted: number;
+  requiredEdgesTotal: number;
   nextUnlocked: number;
 }
 

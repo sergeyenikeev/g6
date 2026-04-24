@@ -1,7 +1,8 @@
 import { STRINGS } from '../localization/strings';
 import { BoardRenderer, type BoardRenderModel } from '../render/boardRenderer';
 import type { AppState } from '../app/reducer';
-import type { SavePreferences } from '../core/types';
+import type { GridPoint, SavePreferences, Segment } from '../core/types';
+import { canonicalSegmentKey, pointKey } from '../core/geometry';
 
 export interface ViewHandlers {
   onPlay: () => void;
@@ -199,6 +200,8 @@ function renderScreen(state: AppState): string {
 
 function renderGame(state: AppState): string {
   const session = state.session!;
+  const completedRequiredNodes = countCompletedRequiredNodes(session.level.requiredNodes, session.contour);
+  const completedRequiredEdges = countCompletedRequiredEdges(session.level.requiredEdges, session.contour);
   return `
     <section class="play-layout">
       <div class="board-panel" data-layout-role="board-panel">
@@ -229,11 +232,42 @@ function renderGame(state: AppState): string {
                 </div>`
               : ''
           }
+          ${
+            session.level.requiredNodes.length > 0
+              ? `<div class="metric">
+                  <span>${STRINGS.game.requiredNodes}</span>
+                  <strong>${completedRequiredNodes}/${session.level.requiredNodes.length}</strong>
+                </div>`
+              : ''
+          }
+          ${
+            session.level.requiredEdges.length > 0
+              ? `<div class="metric">
+                  <span>${STRINGS.game.requiredEdges}</span>
+                  <strong>${completedRequiredEdges}/${session.level.requiredEdges.length}</strong>
+                </div>`
+              : ''
+          }
         </div>
         <div class="side-card legend-card">
           <div class="legend-row"><span class="legend-dot blue"></span>${STRINGS.game.hintTargets}</div>
           <div class="legend-row"><span class="legend-dot red"></span>${STRINGS.game.hintHazards}</div>
           <div class="legend-row"><span class="legend-dot gray"></span>${STRINGS.game.hintWalls}</div>
+          ${
+            session.level.blockedNodes.length > 0
+              ? `<div class="legend-row"><span class="legend-dot black"></span>${STRINGS.game.hintBlockedNodes}</div>`
+              : ''
+          }
+          ${
+            session.level.requiredNodes.length > 0
+              ? `<div class="legend-row"><span class="legend-dot yellow"></span>${STRINGS.game.hintRequiredNodes}</div>`
+              : ''
+          }
+          ${
+            session.level.requiredEdges.length > 0
+              ? `<div class="legend-row"><span class="legend-dot orange"></span>${STRINGS.game.hintRequiredEdges}</div>`
+              : ''
+          }
         </div>
         ${
           state.result
@@ -249,6 +283,23 @@ function renderGame(state: AppState): string {
   `;
 }
 
+function countCompletedRequiredNodes(requiredNodes: GridPoint[], contour: GridPoint[]): number {
+  const contourNodes = new Set(contour.map(pointKey));
+  return requiredNodes.filter((node) => contourNodes.has(pointKey(node))).length;
+}
+
+function countCompletedRequiredEdges(requiredEdges: Segment[], contour: GridPoint[]): number {
+  const contourEdges = new Set<string>();
+  for (let index = 0; index < contour.length - 1; index += 1) {
+    const from = contour[index];
+    const to = contour[index + 1];
+    if (from && to) {
+      contourEdges.add(canonicalSegmentKey({ from, to }));
+    }
+  }
+  return requiredEdges.filter((edge) => contourEdges.has(canonicalSegmentKey(edge))).length;
+}
+
 function renderResultCard(state: AppState): string {
   const result = state.result!;
   return `
@@ -260,6 +311,16 @@ function renderResultCard(state: AppState): string {
         <div><span>${STRINGS.game.medal}</span><strong>${STRINGS.medals[result.medal]}</strong></div>
         <div><span>${STRINGS.result.area}</span><strong>${result.area}</strong></div>
         <div><span>${STRINGS.result.perimeter}</span><strong>${result.perimeter}</strong></div>
+        ${
+          result.requiredNodesTotal > 0
+            ? `<div><span>${STRINGS.game.requiredNodes}</span><strong>${result.requiredNodesCompleted}/${result.requiredNodesTotal}</strong></div>`
+            : ''
+        }
+        ${
+          result.requiredEdgesTotal > 0
+            ? `<div><span>${STRINGS.game.requiredEdges}</span><strong>${result.requiredEdgesCompleted}/${result.requiredEdgesTotal}</strong></div>`
+            : ''
+        }
       </div>
       <p class="result-extra">${result.extraArea + result.extraPerimeter === 0 ? STRINGS.result.perfect : `${STRINGS.result.extra}: ${result.extraArea}/${result.extraPerimeter}`}</p>
       <div class="hero-actions">
@@ -285,6 +346,9 @@ function renderOverlay(state: AppState): string {
           <p>${STRINGS.help.line2}</p>
           <p>${STRINGS.help.line3}</p>
           <p>${STRINGS.help.line4}</p>
+          <p>${STRINGS.help.line5}</p>
+          <p>${STRINGS.help.line6}</p>
+          <p>${STRINGS.help.line7}</p>
           <button class="primary-button" data-action="overlay-close" type="button">${STRINGS.help.close}</button>
         </section>
       </div>

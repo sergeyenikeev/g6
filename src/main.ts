@@ -21,18 +21,15 @@ if (!root) {
 const rootElement = root;
 
 function renderBootError(error: unknown) {
-  const message =
-    error instanceof Error && error.message.trim().length > 0
-      ? error.message
-      : 'Игра не смогла завершить запуск.';
-
+  if (error instanceof Error) {
+    rootElement.dataset.bootError = error.message;
+  }
   rootElement.innerHTML = `
     <div class="shell loading-screen">
       <section class="loading-card">
         <div class="loading-mark" aria-hidden="true"></div>
         <h1>Не удалось запустить игру</h1>
         <p>Обновите страницу и попробуйте ещё раз.</p>
-        <p class="result-extra">${message}</p>
       </section>
     </div>
   `;

@@ -1,13 +1,84 @@
-import { prepareLevel } from './levelDsl';
+import { prepareLevel as prepareBaseLevel, type LevelSource } from './levelDsl';
 
 const PRECISION_GOALS = {
-  gentle: { extraArea: 8, extraPerimeter: 10 },
-  shaped: { extraArea: 6, extraPerimeter: 8 },
-  compact: { extraArea: 5, extraPerimeter: 8 },
-  tight: { extraArea: 4, extraPerimeter: 6 },
-  strict: { extraArea: 3, extraPerimeter: 6 },
-  sharp: { extraArea: 2, extraPerimeter: 4 },
+  gentle: { extraArea: 5, extraPerimeter: 8 },
+  shaped: { extraArea: 4, extraPerimeter: 6 },
+  compact: { extraArea: 3, extraPerimeter: 5 },
+  tight: { extraArea: 2, extraPerimeter: 4 },
+  strict: { extraArea: 1, extraPerimeter: 3 },
+  sharp: { extraArea: 0, extraPerimeter: 2 },
 };
+
+function prepareLevel(source: LevelSource) {
+  return prepareBaseLevel({
+    ...source,
+    pressureHazardCount: source.pressureHazardCount ?? pressureHazardCountForDifficulty(source.difficulty),
+    blockedNodeCount: source.blockedNodeCount ?? blockedNodeCountForDifficulty(source.difficulty),
+    requiredNodeCount: Math.max(source.requiredNodeCount ?? 0, requiredNodeCountForDifficulty(source.difficulty)),
+    requiredEdgeCount: source.requiredEdgeCount ?? requiredEdgeCountForDifficulty(source.difficulty),
+  });
+}
+
+function blockedNodeCountForDifficulty(difficulty: number): number {
+  if (difficulty < 11) {
+    return 0;
+  }
+  if (difficulty < 17) {
+    return 1;
+  }
+  if (difficulty < 25) {
+    return 2;
+  }
+  return 3;
+}
+
+function pressureHazardCountForDifficulty(difficulty: number): number {
+  if (difficulty < 5) {
+    return 0;
+  }
+  if (difficulty < 9) {
+    return 1;
+  }
+  if (difficulty < 13) {
+    return 2;
+  }
+  if (difficulty < 19) {
+    return 3;
+  }
+  if (difficulty < 27) {
+    return 4;
+  }
+  return 5;
+}
+
+function requiredNodeCountForDifficulty(difficulty: number): number {
+  if (difficulty < 9) {
+    return 0;
+  }
+  if (difficulty < 13) {
+    return 1;
+  }
+  if (difficulty < 19) {
+    return 2;
+  }
+  if (difficulty < 27) {
+    return 3;
+  }
+  return 4;
+}
+
+function requiredEdgeCountForDifficulty(difficulty: number): number {
+  if (difficulty < 9) {
+    return 0;
+  }
+  if (difficulty < 17) {
+    return 1;
+  }
+  if (difficulty < 25) {
+    return 2;
+  }
+  return 3;
+}
 
 export const PATH_LEVELS = [
   prepareLevel({
@@ -187,7 +258,9 @@ export const PATH_LEVELS = [
     id: 'p13',
     title: 'Сжатие',
     difficulty: 13,
+    hint: 'Жёлтый узел должен лежать прямо на линии контура.',
     precisionGoal: PRECISION_GOALS.compact,
+    requiredNodeCount: 1,
     mask: [
       '..........',
       '..bbb.....',
@@ -202,6 +275,7 @@ export const PATH_LEVELS = [
     title: 'Перекос',
     difficulty: 14,
     precisionGoal: PRECISION_GOALS.compact,
+    requiredNodeCount: 1,
     mask: [
       '..........',
       '.r........',
@@ -216,6 +290,7 @@ export const PATH_LEVELS = [
     title: 'Скоба',
     difficulty: 15,
     precisionGoal: PRECISION_GOALS.compact,
+    requiredNodeCount: 1,
     mask: [
       '..........',
       '..b##.....',
@@ -230,6 +305,7 @@ export const PATH_LEVELS = [
     title: 'Тесный ход',
     difficulty: 16,
     precisionGoal: PRECISION_GOALS.compact,
+    requiredNodeCount: 1,
     mask: [
       '..........',
       '..bb#.....',
@@ -244,6 +320,7 @@ export const PATH_LEVELS = [
     title: 'Шаги',
     difficulty: 17,
     precisionGoal: PRECISION_GOALS.compact,
+    requiredNodeCount: 1,
     mask: [
       '..........',
       '..b#......',
@@ -258,6 +335,7 @@ export const PATH_LEVELS = [
     title: 'Рукоять',
     difficulty: 18,
     precisionGoal: PRECISION_GOALS.compact,
+    requiredNodeCount: 1,
     mask: [
       '..........',
       '..bbb.....',
@@ -271,7 +349,9 @@ export const PATH_LEVELS = [
     id: 'p19',
     title: 'Тихая стенка',
     difficulty: 19,
+    hint: 'Проведите линию через оба жёлтых узла и не зацепите стенку.',
     precisionGoal: PRECISION_GOALS.tight,
+    requiredNodeCount: 2,
     mask: [
       '..........',
       '..bb......',
@@ -287,6 +367,7 @@ export const PATH_LEVELS = [
     title: 'Сквозняк',
     difficulty: 20,
     precisionGoal: PRECISION_GOALS.tight,
+    requiredNodeCount: 2,
     mask: [
       '..........',
       '..b##.....',
@@ -302,6 +383,7 @@ export const PATH_LEVELS = [
     title: 'Левый упор',
     difficulty: 21,
     precisionGoal: PRECISION_GOALS.tight,
+    requiredNodeCount: 2,
     mask: [
       '..........',
       '...bb.....',
@@ -317,6 +399,7 @@ export const PATH_LEVELS = [
     title: 'Отсечка',
     difficulty: 22,
     precisionGoal: PRECISION_GOALS.tight,
+    requiredNodeCount: 2,
     mask: [
       '..........',
       '..b##.....',
@@ -332,6 +415,7 @@ export const PATH_LEVELS = [
     title: 'Сужение',
     difficulty: 23,
     precisionGoal: PRECISION_GOALS.tight,
+    requiredNodeCount: 2,
     mask: [
       '..........',
       '..bbb.....',
@@ -347,6 +431,7 @@ export const PATH_LEVELS = [
     title: 'Трапеция',
     difficulty: 24,
     precisionGoal: PRECISION_GOALS.tight,
+    requiredNodeCount: 2,
     mask: [
       '..........',
       '...bb.....',
@@ -362,6 +447,7 @@ export const PATH_LEVELS = [
     title: 'Ложный простор',
     difficulty: 25,
     precisionGoal: PRECISION_GOALS.strict,
+    requiredNodeCount: 2,
     mask: [
       '..........',
       '..b###....',
@@ -377,6 +463,7 @@ export const PATH_LEVELS = [
     title: 'Двойной обход',
     difficulty: 26,
     precisionGoal: PRECISION_GOALS.strict,
+    requiredNodeCount: 2,
     mask: [
       '..........',
       '..bb......',
@@ -391,7 +478,9 @@ export const PATH_LEVELS = [
     id: 'p27',
     title: 'Отметка',
     difficulty: 27,
+    hint: 'Теперь опор больше: маршрут важен не меньше площади.',
     precisionGoal: PRECISION_GOALS.strict,
+    requiredNodeCount: 3,
     mask: [
       '...........',
       '..bbb......',
@@ -407,6 +496,7 @@ export const PATH_LEVELS = [
     title: 'Резкий крюк',
     difficulty: 28,
     precisionGoal: PRECISION_GOALS.strict,
+    requiredNodeCount: 3,
     mask: [
       '...........',
       '..b###.....',
@@ -422,6 +512,7 @@ export const PATH_LEVELS = [
     title: 'Окошко слева',
     difficulty: 29,
     precisionGoal: PRECISION_GOALS.strict,
+    requiredNodeCount: 3,
     mask: [
       '...........',
       '....bb.....',
@@ -437,6 +528,7 @@ export const PATH_LEVELS = [
     title: 'Ступень вниз',
     difficulty: 30,
     precisionGoal: PRECISION_GOALS.strict,
+    requiredNodeCount: 3,
     mask: [
       '...........',
       '..b##......',
@@ -452,6 +544,7 @@ export const PATH_LEVELS = [
     title: 'Шпиль',
     difficulty: 31,
     precisionGoal: PRECISION_GOALS.sharp,
+    requiredNodeCount: 3,
     mask: [
       '...........',
       '....b......',
@@ -467,6 +560,7 @@ export const PATH_LEVELS = [
     title: 'Плотный поворот',
     difficulty: 32,
     precisionGoal: PRECISION_GOALS.sharp,
+    requiredNodeCount: 3,
     mask: [
       '...........',
       '..bb#......',
@@ -482,6 +576,7 @@ export const PATH_LEVELS = [
     title: 'Левый шум',
     difficulty: 33,
     precisionGoal: PRECISION_GOALS.sharp,
+    requiredNodeCount: 3,
     mask: [
       '...........',
       '...bbb.....',
@@ -497,6 +592,7 @@ export const PATH_LEVELS = [
     title: 'Правый шум',
     difficulty: 34,
     precisionGoal: PRECISION_GOALS.sharp,
+    requiredNodeCount: 3,
     mask: [
       '...........',
       '..bbb......',
@@ -512,6 +608,7 @@ export const PATH_LEVELS = [
     title: 'Выступ',
     difficulty: 35,
     precisionGoal: PRECISION_GOALS.sharp,
+    requiredNodeCount: 3,
     mask: [
       '...........',
       '..bb##.....',
@@ -527,6 +624,7 @@ export const PATH_LEVELS = [
     title: 'Чистый разрез',
     difficulty: 36,
     precisionGoal: PRECISION_GOALS.sharp,
+    requiredNodeCount: 3,
     mask: [
       '...........',
       '..bbb......',

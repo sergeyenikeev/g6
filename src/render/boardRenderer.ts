@@ -1,3 +1,4 @@
+import { canonicalSegmentKey, pointKey } from '../core/geometry';
 import { computeBoardLayout, type BoardLayout } from '../core/layout';
 import type { GridPoint, PreparedLevel } from '../core/types';
 
@@ -47,8 +48,11 @@ export class BoardRenderer {
     if (model.showIdeal) {
       drawIdealContour(context, model.level, layout);
     }
-    drawContour(context, model.contour, model.hoverNode, layout);
     drawNodes(context, model.level, layout);
+    drawBlockedNodes(context, model.level, layout);
+    drawContour(context, model.contour, model.hoverNode, layout);
+    drawRequiredEdges(context, model.level, model.contour, layout);
+    drawRequiredNodes(context, model.level, model.contour, layout);
 
     if (model.paused) {
       drawPauseScrim(context, rect.width, rect.height);
@@ -92,6 +96,77 @@ export class BoardRenderer {
   getLayoutSnapshot(): BoardLayout | null {
     return this.layout;
   }
+}
+
+function drawBlockedNodes(context: CanvasRenderingContext2D, level: PreparedLevel, layout: BoardLayout): void {
+  context.save();
+  for (const node of level.blockedNodes) {
+    const x = layout.originX + node.x * layout.cellSize;
+    const y = layout.originY + node.y * layout.cellSize;
+    const radius = Math.max(8, layout.cellSize * 0.15);
+    context.fillStyle = '#152033';
+    context.strokeStyle = '#f3f6fa';
+    context.lineWidth = Math.max(2, layout.cellSize * 0.04);
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+
+    context.strokeStyle = '#ff8e6b';
+    context.lineWidth = Math.max(3, layout.cellSize * 0.06);
+    context.lineCap = 'round';
+    context.beginPath();
+    context.moveTo(x - radius * 0.42, y - radius * 0.42);
+    context.lineTo(x + radius * 0.42, y + radius * 0.42);
+    context.moveTo(x + radius * 0.42, y - radius * 0.42);
+    context.lineTo(x - radius * 0.42, y + radius * 0.42);
+    context.stroke();
+  }
+  context.restore();
+}
+
+function drawRequiredEdges(
+  context: CanvasRenderingContext2D,
+  level: PreparedLevel,
+  contour: GridPoint[],
+  layout: BoardLayout,
+): void {
+  const visitedSegments = new Set<string>();
+  for (let index = 0; index < contour.length - 1; index += 1) {
+    const from = contour[index];
+    const to = contour[index + 1];
+    if (from && to) {
+      visitedSegments.add(canonicalSegmentKey({ from, to }));
+    }
+  }
+
+  context.save();
+  context.lineCap = 'round';
+  for (const edge of level.requiredEdges) {
+    const completed = visitedSegments.has(canonicalSegmentKey(edge));
+    const from = {
+      x: layout.originX + edge.from.x * layout.cellSize,
+      y: layout.originY + edge.from.y * layout.cellSize,
+    };
+    const to = {
+      x: layout.originX + edge.to.x * layout.cellSize,
+      y: layout.originY + edge.to.y * layout.cellSize,
+    };
+    context.strokeStyle = completed ? '#7ef3c0' : '#ffb85c';
+    context.lineWidth = Math.max(5, layout.cellSize * 0.14);
+    context.beginPath();
+    context.moveTo(from.x, from.y);
+    context.lineTo(to.x, to.y);
+    context.stroke();
+
+    context.strokeStyle = completed ? '#dcfff2' : '#fff0d6';
+    context.lineWidth = Math.max(2, layout.cellSize * 0.04);
+    context.beginPath();
+    context.moveTo(from.x, from.y);
+    context.lineTo(to.x, to.y);
+    context.stroke();
+  }
+  context.restore();
 }
 
 function drawBackdrop(
@@ -276,6 +351,34 @@ function drawNodes(context: CanvasRenderingContext2D, level: PreparedLevel, layo
       );
       context.fill();
     }
+  }
+  context.restore();
+}
+
+function drawRequiredNodes(
+  context: CanvasRenderingContext2D,
+  level: PreparedLevel,
+  contour: GridPoint[],
+  layout: BoardLayout,
+): void {
+  const visited = new Set(contour.map(pointKey));
+  context.save();
+  for (const node of level.requiredNodes) {
+    const x = layout.originX + node.x * layout.cellSize;
+    const y = layout.originY + node.y * layout.cellSize;
+    const radius = Math.max(8, layout.cellSize * 0.16);
+    const completed = visited.has(pointKey(node));
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fillStyle = completed ? '#7ef3c0' : '#ffd766';
+    context.fill();
+    context.lineWidth = Math.max(2, layout.cellSize * 0.05);
+    context.strokeStyle = completed ? '#dcfff2' : '#fff7c7';
+    context.stroke();
+    context.beginPath();
+    context.arc(x, y, Math.max(3, radius * 0.36), 0, Math.PI * 2);
+    context.fillStyle = completed ? '#0f6b4f' : '#7c5a08';
+    context.fill();
   }
   context.restore();
 }

@@ -11,6 +11,9 @@ describe('endless generator', () => {
     expect(left.idealCells).toEqual(right.idealCells);
     expect(left.targets).toEqual(right.targets);
     expect(left.hazards).toEqual(right.hazards);
+    expect(left.blockedNodes).toEqual(right.blockedNodes);
+    expect(left.requiredNodes).toEqual(right.requiredNodes);
+    expect(left.requiredEdges).toEqual(right.requiredEdges);
   });
 
   it('always produces a solvable ideal contour', () => {
@@ -26,6 +29,12 @@ describe('endless generator', () => {
 
     expect(early.precisionGoal?.extraArea).toBeGreaterThan(later.precisionGoal?.extraArea ?? 0);
     expect(early.walls).toHaveLength(0);
+    expect(early.blockedNodes).toHaveLength(0);
+    expect(early.requiredNodes).toHaveLength(0);
+    expect(early.requiredEdges).toHaveLength(0);
     expect(later.walls.length).toBeGreaterThan(0);
+    expect(later.blockedNodes.length).toBeGreaterThan(0);
+    expect(later.requiredNodes.length).toBeGreaterThan(0);
+    expect(later.requiredEdges.length).toBeGreaterThan(0);
   });
 });

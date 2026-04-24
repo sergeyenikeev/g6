@@ -51,6 +51,10 @@ describe('app reducer', () => {
         perimeter: 8,
         extraArea: 0,
         extraPerimeter: 0,
+        requiredNodesCompleted: 0,
+        requiredNodesTotal: 0,
+        requiredEdgesCompleted: 0,
+        requiredEdgesTotal: 0,
         nextUnlocked: 2,
       },
     });

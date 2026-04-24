@@ -50,9 +50,9 @@ test('keeps gameplay readable across desktop resolutions', async ({ page }) => {
       throw new Error('Failed to collect layout metrics.');
     }
 
-    expect(board.width * board.height).toBeGreaterThan(viewport.width * viewport.height * 0.7);
-    expect(side.left).toBeGreaterThan(board.left);
-    expect(side.top).toBeGreaterThan(board.top);
+    expect(board.width * board.height).toBeGreaterThan(viewport.width * viewport.height * 0.48);
+    expect(side.left).toBeGreaterThanOrEqual(board.right - 1);
+    expect(side.top).toBeGreaterThanOrEqual(board.top - 1);
     expect(side.bottom).toBeLessThanOrEqual(board.bottom + 1);
 
     const pageMetrics = await page.evaluate(() => ({
@@ -85,6 +85,9 @@ test('settings sound controls unlock audio and toggle music', async ({ page }) =
   await expect
     .poll(() => page.evaluate(() => window.__konturTestApi?.audioDiagnostics?.().musicActive ?? false))
     .toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => Number(window.__konturTestApi?.audioDiagnostics?.().musicStep ?? 0)))
+    .toBeGreaterThan(0);
 
   await page.locator('[data-toggle="musicEnabled"]').click();
   await expect
@@ -138,6 +141,49 @@ test('allows solving a level with real mouse input', async ({ page }) => {
   await page.mouse.up();
 
   await expect(page.locator('.result-card')).toBeVisible();
+});
+
+test('shows required contour nodes after the midgame path', async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'zamkni-kontur-save-v1',
+      JSON.stringify({
+        version: 1,
+        preferences: { soundEnabled: true, musicEnabled: true, adsEnabled: false },
+        pathUnlocked: 27,
+        pathBestScores: {},
+        pathMedals: {},
+        endlessBestScore: 0,
+        endlessBestSeed: null,
+      }),
+    );
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('[data-action="play"]').click();
+  await page.locator('[data-action="path"]').click();
+
+  const requiredNodes = await page.evaluate(() => window.__konturTestApi?.state?.().session?.level.requiredNodes ?? []);
+  const requiredEdges = await page.evaluate(() => window.__konturTestApi?.state?.().session?.level.requiredEdges ?? []);
+  const blockedNodes = await page.evaluate(() => window.__konturTestApi?.state?.().session?.level.blockedNodes ?? []);
+
+  expect(blockedNodes).toHaveLength(3);
+  expect(requiredNodes).toHaveLength(4);
+  expect(requiredEdges).toHaveLength(3);
+  await expect(page.locator('.legend-card')).toContainText('Чёрные узлы не трогать.');
+  await expect(page.locator('.legend-card')).toContainText('Жёлтые узлы пройти линией.');
+  await expect(page.locator('.legend-card')).toContainText('Оранжевые рёбра пройти линией.');
+  await expect(page.locator('.metrics-card')).toContainText('Опоры');
+  await expect(page.locator('.metrics-card')).toContainText('Рёбра');
+  await expect(page.locator('.metrics-card')).toContainText('0/4');
+  await expect(page.locator('.metrics-card')).toContainText('0/3');
+
+  await page.evaluate(() => window.__konturTestApi?.solveCurrentLevel?.());
+  const resultCard = page.locator('.result-card');
+  await expect(resultCard).toBeVisible();
+  await expect(resultCard).toContainText('Опоры');
+  await expect(resultCard).toContainText('Рёбра');
+  await expect(resultCard).toContainText('4/4');
+  await expect(resultCard).toContainText('3/3');
 });
 
 test('keeps the result card inside the viewport on the smallest desktop target', async ({ page }) => {

@@ -220,6 +220,16 @@ export class AppController {
 
     const contour = this.state.session.contour;
     if (contour.length === 0) {
+      const step = checkStep(contour, node, this.state.session.level);
+      if (!step.allowed) {
+        this.dispatch({
+          type: 'update-contour',
+          contour,
+          notice: messageForReason(step.reason),
+          noticeTone: 'error',
+        });
+        return;
+      }
       this.pointerDrawing = true;
       this.audio.play('ui');
       this.dispatch({
@@ -310,11 +320,12 @@ export class AppController {
     }
     const validation = applyScoring(this.state.session.level, validateContour(contour, this.state.session.level));
     if (!validation.valid) {
+      const validationNotice = messageForValidation(validation);
       this.audio.play('error');
       this.dispatch({
         type: 'update-contour',
         contour,
-        notice: messageForReason(validation.reason),
+        notice: validationNotice,
         noticeTone: 'error',
       });
       window.setTimeout(() => {
@@ -322,7 +333,7 @@ export class AppController {
           this.dispatch({
             type: 'update-contour',
             contour: [],
-            notice: messageForReason(validation.reason),
+            notice: validationNotice,
             noticeTone: 'error',
           });
         }
@@ -347,6 +358,10 @@ export class AppController {
       perimeter: validation.perimeter,
       extraArea: validation.extraArea,
       extraPerimeter: validation.extraPerimeter,
+      requiredNodesCompleted: this.state.session.level.requiredNodes.length - validation.missedRequiredNodes,
+      requiredNodesTotal: this.state.session.level.requiredNodes.length,
+      requiredEdgesCompleted: this.state.session.level.requiredEdges.length - validation.missedRequiredEdges,
+      requiredEdgesTotal: this.state.session.level.requiredEdges.length,
       nextUnlocked,
     };
 
@@ -575,6 +590,16 @@ export class AppController {
   }
 }
 
+function messageForValidation(validation: ReturnType<typeof validateContour>): string {
+  if (validation.reason === 'missed-required-node') {
+    return `${STRINGS.status.missedRequiredNode}: ${validation.missedRequiredNodes}.`;
+  }
+  if (validation.reason === 'missed-required-edge') {
+    return `${STRINGS.status.missedRequiredEdge}: ${validation.missedRequiredEdges}.`;
+  }
+  return messageForReason(validation.reason);
+}
+
 function messageForReason(reason: ReturnType<typeof validateContour>['reason'] | undefined): string {
   switch (reason) {
     case 'missed-target':
@@ -583,8 +608,14 @@ function messageForReason(reason: ReturnType<typeof validateContour>['reason'] |
       return STRINGS.status.containedHazard;
     case 'too-loose':
       return STRINGS.status.tooLoose;
+    case 'missed-required-node':
+      return STRINGS.status.missedRequiredNode;
+    case 'missed-required-edge':
+      return STRINGS.status.missedRequiredEdge;
     case 'blocked-edge':
       return STRINGS.status.blockedEdge;
+    case 'blocked-node':
+      return STRINGS.status.blockedNode;
     case 'self-touch':
       return STRINGS.status.selfTouch;
     case 'invalid-step':

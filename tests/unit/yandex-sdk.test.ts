@@ -10,6 +10,7 @@ describe('platform sdk fallback', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     history.replaceState({}, '', '/?sdk=yandex');
     document.head.innerHTML = '';
+    document.body.innerHTML = '';
     delete window.YaGames;
   });
 
@@ -18,6 +19,7 @@ describe('platform sdk fallback', () => {
     vi.restoreAllMocks();
     history.replaceState({}, '', '/');
     document.head.innerHTML = '';
+    document.body.innerHTML = '';
     delete window.YaGames;
   });
 
@@ -61,5 +63,35 @@ describe('platform sdk fallback', () => {
       language: 'ru',
       platformLanguage: 'ru',
     });
+  });
+
+  it('loads /sdk.js dynamically before YaGames.init', async () => {
+    const instance = {
+      environment: {
+        i18n: {
+          lang: 'ru',
+        },
+      },
+      features: {},
+      adv: {
+        showFullscreenAdv: vi.fn(),
+      },
+      on: vi.fn(),
+      off: vi.fn(),
+    };
+
+    const sdkPromise = createPlatformSdk(createLogger(false));
+    const script = document.body.querySelector<HTMLScriptElement>('script[src="/sdk.js"]');
+    expect(script).not.toBeNull();
+    expect(script?.async).toBe(true);
+
+    window.YaGames = {
+      init: vi.fn().mockResolvedValue(instance),
+    };
+    script?.dispatchEvent(new Event('load'));
+
+    const sdk = await sdkPromise;
+    expect(window.YaGames.init).toHaveBeenCalledTimes(1);
+    expect(sdk.mode).toBe('yandex');
   });
 });

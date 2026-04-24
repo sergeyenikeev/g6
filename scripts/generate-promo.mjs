@@ -59,10 +59,10 @@ async function renderPoster(browserInstance) {
       }
       .board {
         position: absolute;
-        left: 36px;
-        top: 88px;
-        width: 448px;
-        height: 320px;
+        left: 34px;
+        top: 96px;
+        width: 416px;
+        height: 286px;
         border-radius: 30px;
         background: linear-gradient(180deg, #17385a, #10253f);
         box-shadow: 0 18px 42px rgba(13, 28, 44, 0.18);
@@ -72,15 +72,15 @@ async function renderPoster(browserInstance) {
         inset: 20px;
         border-radius: 24px;
         background:
-          linear-gradient(rgba(216, 241, 255, 0.08) 1px, transparent 1px) 0 0 / 54px 54px,
-          linear-gradient(90deg, rgba(216, 241, 255, 0.08) 1px, transparent 1px) 0 0 / 54px 54px;
+          linear-gradient(rgba(216, 241, 255, 0.08) 1px, transparent 1px) 0 0 / 50px 50px,
+          linear-gradient(90deg, rgba(216, 241, 255, 0.08) 1px, transparent 1px) 0 0 / 50px 50px;
       }
       .loop {
         position: absolute;
-        left: 118px;
-        top: 108px;
-        width: 162px;
-        height: 162px;
+        left: 108px;
+        top: 92px;
+        width: 150px;
+        height: 150px;
         border: 10px solid #79d3ff;
         border-radius: 8px;
         box-shadow: 0 0 0 10px rgba(121, 211, 255, 0.18) inset;
@@ -99,22 +99,22 @@ async function renderPoster(browserInstance) {
         position: absolute;
         width: 34px;
         height: 34px;
-        left: 312px;
-        top: 210px;
+        left: 300px;
+        top: 190px;
         background: #ff8e6b;
         transform: rotate(45deg);
         border-radius: 6px;
       }
       .title {
         position: absolute;
-        right: 42px;
-        top: 82px;
+        right: 38px;
+        top: 72px;
         width: 286px;
         color: #10253f;
       }
       h1 {
         margin: 0 0 18px;
-        font-size: 52px;
+        font-size: 48px;
         line-height: 0.95;
       }
       p {

@@ -1,5 +1,19 @@
 interface KonturTestApi {
-  state?: () => { screen: string; paused: boolean; desktopSupported?: boolean };
+  state?: () => {
+    screen: string;
+    paused: boolean;
+    desktopSupported?: boolean;
+    session?: {
+      level: {
+        blockedNodes: Array<{ x: number; y: number }>;
+        requiredNodes: Array<{ x: number; y: number }>;
+        requiredEdges: Array<{
+          from: { x: number; y: number };
+          to: { x: number; y: number };
+        }>;
+      };
+    } | null;
+  };
   layout?: () => Record<string, DOMRect>;
   strings?: () => unknown;
   solveCurrentLevel?: () => boolean;

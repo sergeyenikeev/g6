@@ -9,3 +9,12 @@ script = ""
 name = "Запустить"
 icon = "run"
 command = "npm run dev"
+
+[[actions]]
+name = "Build"
+icon = "tool"
+command = '''
+npm run build
+Remove-Item -Force release\\zamkni-kontur-vyreji-lishnee.zip -ErrorAction SilentlyContinue
+Compress-Archive -Path dist\\* -DestinationPath release\\zamkni-kontur-vyreji-lishnee.zip -Force
+'''

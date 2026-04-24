@@ -120,7 +120,7 @@ function ensureSdkScript(logger: Logger): Promise<void> {
       script.async = true;
       script.src = SDK_SRC;
       script.dataset.yandexSdk = '1';
-      document.head.append(script);
+      document.body.append(script);
     }
   });
 

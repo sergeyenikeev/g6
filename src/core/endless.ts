@@ -1,5 +1,5 @@
-import { clamp, collectBoundaryContour, isConnectedCellSet } from './geometry';
-import type { GridCell, PrecisionGoal, PreparedLevel, Segment } from './types';
+import { canonicalSegmentKey, cellKey, clamp, collectBoundaryContour, isConnectedCellSet, pointKey } from './geometry';
+import type { GridCell, GridPoint, PrecisionGoal, PreparedLevel, Segment } from './types';
 
 interface RandomGenerator {
   (): number;
@@ -17,6 +17,9 @@ export function createEndlessLevel(seed: number, stage: number): PreparedLevel {
   const idealArea = idealCells.length;
   const idealPerimeter = countPerimeter(idealCells);
   const precisionGoal = precisionGoalForStage(stage);
+  const blockedNodes = pickBlockedNodes(width, height, idealCells, idealContour, blockedNodeCountForStage(stage), random);
+  const requiredNodes = pickRequiredNodes(idealContour, requiredNodeCountForStage(stage), random);
+  const requiredEdges = pickRequiredEdges(idealContour, requiredEdgeCountForStage(stage), random);
 
   return {
     id: `endless-${seed}`,
@@ -27,6 +30,9 @@ export function createEndlessLevel(seed: number, stage: number): PreparedLevel {
     targets,
     hazards,
     walls,
+    blockedNodes,
+    requiredNodes,
+    requiredEdges,
     idealCells,
     precisionGoal,
     idealContour,
@@ -35,10 +41,118 @@ export function createEndlessLevel(seed: number, stage: number): PreparedLevel {
   };
 }
 
+function requiredNodeCountForStage(stage: number): number {
+  if (stage < 3) {
+    return 0;
+  }
+  return clamp(1 + Math.floor((stage - 3) / 4), 1, 4);
+}
+
+function blockedNodeCountForStage(stage: number): number {
+  if (stage < 4) {
+    return 0;
+  }
+  return clamp(1 + Math.floor((stage - 4) / 4), 1, 3);
+}
+
+function requiredEdgeCountForStage(stage: number): number {
+  if (stage < 5) {
+    return 0;
+  }
+  return clamp(1 + Math.floor((stage - 5) / 4), 1, 3);
+}
+
+function pickRequiredNodes(contour: GridPoint[], count: number, random: RandomGenerator): GridPoint[] {
+  const candidates = contour.slice(0, -1);
+  const picked: GridPoint[] = [];
+  const pickedKeys = new Set<string>();
+
+  for (const point of shuffle([...candidates], random)) {
+    if (picked.length >= count) {
+      break;
+    }
+    const key = pointKey(point);
+    if (!pickedKeys.has(key)) {
+      picked.push(point);
+      pickedKeys.add(key);
+    }
+  }
+
+  return picked;
+}
+
+function pickBlockedNodes(
+  width: number,
+  height: number,
+  idealCells: GridCell[],
+  contour: GridPoint[],
+  count: number,
+  random: RandomGenerator,
+): GridPoint[] {
+  if (count <= 0) {
+    return [];
+  }
+
+  const contourNodes = new Set(contour.map(pointKey));
+  const occupiedCells = new Set(idealCells.map(cellKey));
+  const candidates: GridPoint[] = [];
+
+  for (let y = 0; y <= height; y += 1) {
+    for (let x = 0; x <= width; x += 1) {
+      const point = { x, y };
+      if (contourNodes.has(pointKey(point))) {
+        continue;
+      }
+
+      const adjacentIdealCells = [
+        { x: x - 1, y: y - 1 },
+        { x, y: y - 1 },
+        { x: x - 1, y },
+        { x, y },
+      ].filter((cell) => occupiedCells.has(cellKey(cell))).length;
+      if (adjacentIdealCells > 1) {
+        continue;
+      }
+
+      const distance = Math.min(
+        ...contour.slice(0, -1).map((contourPoint) => Math.abs(contourPoint.x - point.x) + Math.abs(contourPoint.y - point.y)),
+      );
+      if (distance > 0 && distance <= 2) {
+        candidates.push(point);
+      }
+    }
+  }
+
+  return shuffle(candidates, random).slice(0, Math.min(count, candidates.length));
+}
+
+
+function pickRequiredEdges(contour: GridPoint[], count: number, random: RandomGenerator): Segment[] {
+  const candidates = contour.slice(0, -1).flatMap((from, index) => {
+    const to = contour[index + 1];
+    return to ? [{ from, to }] : [];
+  });
+  const picked: Segment[] = [];
+  const pickedKeys = new Set<string>();
+
+  for (const segment of shuffle([...candidates], random)) {
+    if (picked.length >= count) {
+      break;
+    }
+    const key = canonicalSegmentKey(segment);
+    if (!pickedKeys.has(key)) {
+      picked.push(segment);
+      pickedKeys.add(key);
+    }
+  }
+
+  return picked;
+}
+
 function precisionGoalForStage(stage: number): PrecisionGoal {
   return {
-    extraArea: clamp(9 - Math.floor(stage / 2), 3, 9),
-    extraPerimeter: clamp(12 - Math.floor(stage / 3) * 2, 4, 12),
+    extraArea: clamp(7 - Math.floor(stage / 2), 1, 7),
+    extraPerimeter: clamp(10 - Math.floor(stage / 3) * 2, 2, 10),
   };
 }
 

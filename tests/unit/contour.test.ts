@@ -30,6 +30,45 @@ const precisionLevel = prepareLevel({
   ],
 });
 
+const requiredNodeLevel = prepareLevel({
+  id: 'required-node',
+  title: 'Опора',
+  difficulty: 13,
+  requiredNodes: ['2,1'],
+  mask: [
+    '.....',
+    '.bb..',
+    '.##..',
+    '.....',
+  ],
+});
+
+const requiredEdgeLevel = prepareLevel({
+  id: 'required-edge',
+  title: 'Ребро',
+  difficulty: 17,
+  requiredEdges: ['2,1>3,1'],
+  mask: [
+    '.....',
+    '.bb..',
+    '.##..',
+    '.....',
+  ],
+});
+
+const blockedNodeLevel = prepareLevel({
+  id: 'blocked-node',
+  title: 'Стоп-узел',
+  difficulty: 13,
+  blockedNodes: ['0,0'],
+  mask: [
+    '.....',
+    '.bb..',
+    '.##..',
+    '.....',
+  ],
+});
+
 describe('contour validation', () => {
   it('accepts ideal contour', () => {
     const result = validateContour(level.idealContour, level);
@@ -95,6 +134,91 @@ describe('contour validation', () => {
     expect(result.reason).toBe('too-loose');
     expect(result.extraArea).toBeGreaterThan(precisionLevel.precisionGoal?.extraArea ?? 0);
     expect(validateContour(precisionLevel.idealContour, precisionLevel).valid).toBe(true);
+  });
+
+  it('rejects contours that miss required contour nodes', () => {
+    const contour = [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 2, y: 0 },
+      { x: 3, y: 0 },
+      { x: 4, y: 0 },
+      { x: 4, y: 1 },
+      { x: 4, y: 2 },
+      { x: 4, y: 3 },
+      { x: 4, y: 4 },
+      { x: 3, y: 4 },
+      { x: 2, y: 4 },
+      { x: 1, y: 4 },
+      { x: 0, y: 4 },
+      { x: 0, y: 3 },
+      { x: 0, y: 2 },
+      { x: 0, y: 1 },
+      { x: 0, y: 0 },
+    ];
+
+    const result = validateContour(contour, requiredNodeLevel);
+
+    expect(result.reason).toBe('missed-required-node');
+    expect(result.missedRequiredNodes).toBe(1);
+    expect(validateContour(requiredNodeLevel.idealContour, requiredNodeLevel).valid).toBe(true);
+  });
+
+  it('rejects contours that miss required contour edges', () => {
+    const contour = [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 2, y: 0 },
+      { x: 3, y: 0 },
+      { x: 4, y: 0 },
+      { x: 4, y: 1 },
+      { x: 4, y: 2 },
+      { x: 4, y: 3 },
+      { x: 4, y: 4 },
+      { x: 3, y: 4 },
+      { x: 2, y: 4 },
+      { x: 1, y: 4 },
+      { x: 0, y: 4 },
+      { x: 0, y: 3 },
+      { x: 0, y: 2 },
+      { x: 0, y: 1 },
+      { x: 0, y: 0 },
+    ];
+
+    const result = validateContour(contour, requiredEdgeLevel);
+
+    expect(result.reason).toBe('missed-required-edge');
+    expect(result.missedRequiredEdges).toBe(1);
+    expect(validateContour(requiredEdgeLevel.idealContour, requiredEdgeLevel).valid).toBe(true);
+  });
+
+  it('blocks forbidden nodes while drawing and validating', () => {
+    const contour = [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 2, y: 0 },
+      { x: 3, y: 0 },
+      { x: 4, y: 0 },
+      { x: 4, y: 1 },
+      { x: 4, y: 2 },
+      { x: 4, y: 3 },
+      { x: 4, y: 4 },
+      { x: 3, y: 4 },
+      { x: 2, y: 4 },
+      { x: 1, y: 4 },
+      { x: 0, y: 4 },
+      { x: 0, y: 3 },
+      { x: 0, y: 2 },
+      { x: 0, y: 1 },
+      { x: 0, y: 0 },
+    ];
+
+    expect(checkStep([], { x: 0, y: 0 }, blockedNodeLevel).reason).toBe('blocked-node');
+
+    const result = validateContour(contour, blockedNodeLevel);
+    expect(result.reason).toBe('blocked-node');
+    expect(result.touchedBlockedNodes).toBe(2);
+    expect(validateContour(blockedNodeLevel.idealContour, blockedNodeLevel).valid).toBe(true);
   });
 
   it('rejects blocked edges while drawing', () => {

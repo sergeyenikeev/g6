@@ -371,6 +371,19 @@ button {
   background: #a8b7c8;
 }
 
+.legend-dot.black {
+  background: #152033;
+  border: 2px solid #ff8e6b;
+}
+
+.legend-dot.yellow {
+  background: #ffd766;
+}
+
+.legend-dot.orange {
+  background: #ffb85c;
+}
+
 .result-card {
   position: absolute;
   left: 24px;
@@ -481,9 +494,6 @@ button {
   }
 
   .side-panel {
-    width: min(290px, 30vw);
-    top: 14px;
-    right: 14px;
     gap: 10px;
   }
 

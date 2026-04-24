@@ -12,7 +12,10 @@ import type { GridPoint, PreparedLevel, ValidationReason, ValidationResult } fro
 
 export interface StepCheck {
   allowed: boolean;
-  reason?: Exclude<ValidationReason, 'missed-target' | 'contains-hazard' | 'empty' | 'too-loose'>;
+  reason?: Exclude<
+    ValidationReason,
+    'missed-target' | 'contains-hazard' | 'empty' | 'too-loose' | 'missed-required-node' | 'missed-required-edge'
+  >;
   closesLoop?: boolean;
 }
 
@@ -23,6 +26,10 @@ export function isClosedContour(contour: GridPoint[]): boolean {
 }
 
 export function checkStep(contour: GridPoint[], next: GridPoint, level: PreparedLevel): StepCheck {
+  if (isBlockedNode(next, level)) {
+    return { allowed: false, reason: 'blocked-node' };
+  }
+
   if (contour.length === 0) {
     return { allowed: true };
   }
@@ -51,6 +58,11 @@ export function checkStep(contour: GridPoint[], next: GridPoint, level: Prepared
   }
 
   return { allowed: true };
+}
+
+export function isBlockedNode(node: GridPoint, level: PreparedLevel): boolean {
+  const nodeKey = pointKey(node);
+  return level.blockedNodes.some((blockedNode) => pointKey(blockedNode) === nodeKey);
 }
 
 export function validateContour(contour: GridPoint[], level: PreparedLevel): ValidationResult {
@@ -100,7 +112,11 @@ export function validateContour(contour: GridPoint[], level: PreparedLevel): Val
 
   const containedTargets = level.targets.filter((target) => pointInPolygon(cellCenter(target), contour)).length;
   const containedHazards = level.hazards.filter((hazard) => pointInPolygon(cellCenter(hazard), contour)).length;
+  const touchedBlockedNodes = contour.filter((node) => isBlockedNode(node, level)).length;
   const missedTargets = level.targets.length - containedTargets;
+  const contourNodes = new Set(contour.map(pointKey));
+  const missedRequiredNodes = level.requiredNodes.filter((node) => !contourNodes.has(pointKey(node))).length;
+  const missedRequiredEdges = level.requiredEdges.filter((edge) => !visitedSegments.has(canonicalSegmentKey(edge))).length;
 
   if (missedTargets > 0) {
     return makeInvalid('missed-target', {
@@ -109,6 +125,9 @@ export function validateContour(contour: GridPoint[], level: PreparedLevel): Val
       containedTargets,
       missedTargets,
       containedHazards,
+      touchedBlockedNodes,
+      missedRequiredNodes,
+      missedRequiredEdges,
     });
   }
 
@@ -119,6 +138,48 @@ export function validateContour(contour: GridPoint[], level: PreparedLevel): Val
       containedTargets,
       missedTargets,
       containedHazards,
+      touchedBlockedNodes,
+      missedRequiredNodes,
+      missedRequiredEdges,
+    });
+  }
+
+  if (touchedBlockedNodes > 0) {
+    return makeInvalid('blocked-node', {
+      area,
+      perimeter,
+      containedTargets,
+      missedTargets,
+      containedHazards,
+      touchedBlockedNodes,
+      missedRequiredNodes,
+      missedRequiredEdges,
+    });
+  }
+
+  if (missedRequiredNodes > 0) {
+    return makeInvalid('missed-required-node', {
+      area,
+      perimeter,
+      containedTargets,
+      missedTargets,
+      containedHazards,
+      touchedBlockedNodes,
+      missedRequiredNodes,
+      missedRequiredEdges,
+    });
+  }
+
+  if (missedRequiredEdges > 0) {
+    return makeInvalid('missed-required-edge', {
+      area,
+      perimeter,
+      containedTargets,
+      missedTargets,
+      containedHazards,
+      touchedBlockedNodes,
+      missedRequiredNodes,
+      missedRequiredEdges,
     });
   }
 
@@ -135,6 +196,9 @@ export function validateContour(contour: GridPoint[], level: PreparedLevel): Val
       containedTargets,
       missedTargets,
       containedHazards,
+      touchedBlockedNodes,
+      missedRequiredNodes,
+      missedRequiredEdges,
       extraArea,
       extraPerimeter,
     });
@@ -145,6 +209,9 @@ export function validateContour(contour: GridPoint[], level: PreparedLevel): Val
     containedTargets,
     missedTargets: 0,
     containedHazards: 0,
+    touchedBlockedNodes: 0,
+    missedRequiredNodes: 0,
+    missedRequiredEdges: 0,
     area,
     perimeter,
     extraArea,
@@ -158,7 +225,16 @@ function makeInvalid(
   reason: ValidationReason,
   metrics?: Partial<Pick<
     ValidationResult,
-    'area' | 'perimeter' | 'containedTargets' | 'missedTargets' | 'containedHazards' | 'extraArea' | 'extraPerimeter'
+    | 'area'
+    | 'perimeter'
+    | 'containedTargets'
+    | 'missedTargets'
+    | 'containedHazards'
+    | 'touchedBlockedNodes'
+    | 'missedRequiredNodes'
+    | 'missedRequiredEdges'
+    | 'extraArea'
+    | 'extraPerimeter'
   >>,
 ): ValidationResult {
   return {
@@ -167,6 +243,9 @@ function makeInvalid(
     containedTargets: metrics?.containedTargets ?? 0,
     missedTargets: metrics?.missedTargets ?? 0,
     containedHazards: metrics?.containedHazards ?? 0,
+    touchedBlockedNodes: metrics?.touchedBlockedNodes ?? 0,
+    missedRequiredNodes: metrics?.missedRequiredNodes ?? 0,
+    missedRequiredEdges: metrics?.missedRequiredEdges ?? 0,
     area: metrics?.area ?? 0,
     perimeter: metrics?.perimeter ?? 0,
     extraArea: metrics?.extraArea ?? 0,
