@@ -40,7 +40,7 @@ describe('platform sdk fallback', () => {
     const instance = {
       environment: {
         i18n: {
-          lang: 'ru',
+          lang: 'en',
         },
       },
       features: {},
@@ -59,9 +59,10 @@ describe('platform sdk fallback', () => {
 
     expect(sdk.mode).toBe('yandex');
     expect(sdk.getLanguage()).toBe('ru');
+    expect(sdk.getPlatformLanguage()).toBe('en');
     expect(sdk.diagnostics()).toMatchObject({
       language: 'ru',
-      platformLanguage: 'ru',
+      platformLanguage: 'en',
     });
   });
 

@@ -31,6 +31,10 @@ export class MockYandexSdk implements PlatformSdk {
     return DEFAULT_LANGUAGE;
   }
 
+  getPlatformLanguage(): typeof DEFAULT_LANGUAGE {
+    return DEFAULT_LANGUAGE;
+  }
+
   startGameplay(): void {
     this.gameplayActive = true;
     this.logger.info('sdk', 'Gameplay.start в макете.');
@@ -69,6 +73,7 @@ export class MockYandexSdk implements PlatformSdk {
       nextAdShown: this.nextAdShown,
       fullscreenCalls: this.fullscreenCalls,
       language: DEFAULT_LANGUAGE,
+      platformLanguage: DEFAULT_LANGUAGE,
     };
   }
 

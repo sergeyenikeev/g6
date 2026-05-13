@@ -77,6 +77,7 @@ export type AppAction =
       type: 'complete-level';
       result: LevelResultSnapshot;
       totalScore: number;
+      notice: string;
     };
 
 export function createInitialState(): AppState {
@@ -221,7 +222,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
               ...state.session,
               contour: state.session.level.idealContour,
               totalScore: action.totalScore,
-              notice: action.result.medal === 'золото' ? 'Почти идеально.' : 'Контур сохранён.',
+              notice: action.notice,
               noticeTone: 'success',
             }
           : null,

@@ -1,4 +1,5 @@
 import { prepareLevel as prepareBaseLevel, type LevelSource } from './levelDsl';
+import { t } from '../localization/i18n';
 
 const PRECISION_GOALS = {
   gentle: { extraArea: 5, extraPerimeter: 8 },
@@ -83,9 +84,9 @@ function requiredEdgeCountForDifficulty(difficulty: number): number {
 export const PATH_LEVELS = [
   prepareLevel({
     id: 'p01',
-    title: 'Первый срез',
+    title: t('levels.p01.title'),
     difficulty: 1,
-    hint: 'Оставьте обе синие точки внутри.',
+    hint: t('levels.p01.hint'),
     mask: [
       '.........',
       '..bb.....',
@@ -97,9 +98,9 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p02',
-    title: 'Сдвиг',
+    title: t('levels.p02.title'),
     difficulty: 2,
-    hint: 'Контур может быть ступенчатым.',
+    hint: t('levels.p02.hint'),
     mask: [
       '.........',
       '.r.......',
@@ -111,9 +112,9 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p03',
-    title: 'Тройка',
+    title: t('levels.p03.title'),
     difficulty: 3,
-    hint: 'Захватите всю синюю группу.',
+    hint: t('levels.p03.hint'),
     mask: [
       '.........',
       '..bb.....',
@@ -125,7 +126,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p04',
-    title: 'Угол',
+    title: t('levels.p04.title'),
     difficulty: 4,
     mask: [
       '.........',
@@ -138,7 +139,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p05',
-    title: 'Крюк',
+    title: t('levels.p05.title'),
     difficulty: 5,
     mask: [
       '.........',
@@ -151,7 +152,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p06',
-    title: 'Лестница',
+    title: t('levels.p06.title'),
     difficulty: 6,
     precisionGoal: PRECISION_GOALS.gentle,
     mask: [
@@ -166,7 +167,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p07',
-    title: 'Полка',
+    title: t('levels.p07.title'),
     difficulty: 7,
     precisionGoal: PRECISION_GOALS.gentle,
     mask: [
@@ -181,7 +182,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p08',
-    title: 'Дуга',
+    title: t('levels.p08.title'),
     difficulty: 8,
     precisionGoal: PRECISION_GOALS.gentle,
     mask: [
@@ -196,7 +197,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p09',
-    title: 'Поворот',
+    title: t('levels.p09.title'),
     difficulty: 9,
     precisionGoal: PRECISION_GOALS.shaped,
     mask: [
@@ -211,7 +212,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p10',
-    title: 'Каскад',
+    title: t('levels.p10.title'),
     difficulty: 10,
     precisionGoal: PRECISION_GOALS.shaped,
     mask: [
@@ -226,7 +227,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p11',
-    title: 'Ответвление',
+    title: t('levels.p11.title'),
     difficulty: 11,
     precisionGoal: PRECISION_GOALS.shaped,
     mask: [
@@ -241,7 +242,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p12',
-    title: 'Носик',
+    title: t('levels.p12.title'),
     difficulty: 12,
     precisionGoal: PRECISION_GOALS.shaped,
     mask: [
@@ -256,9 +257,9 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p13',
-    title: 'Сжатие',
+    title: t('levels.p13.title'),
     difficulty: 13,
-    hint: 'Жёлтый узел должен лежать прямо на линии контура.',
+    hint: t('levels.p13.hint'),
     precisionGoal: PRECISION_GOALS.compact,
     requiredNodeCount: 1,
     mask: [
@@ -272,7 +273,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p14',
-    title: 'Перекос',
+    title: t('levels.p14.title'),
     difficulty: 14,
     precisionGoal: PRECISION_GOALS.compact,
     requiredNodeCount: 1,
@@ -287,7 +288,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p15',
-    title: 'Скоба',
+    title: t('levels.p15.title'),
     difficulty: 15,
     precisionGoal: PRECISION_GOALS.compact,
     requiredNodeCount: 1,
@@ -302,7 +303,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p16',
-    title: 'Тесный ход',
+    title: t('levels.p16.title'),
     difficulty: 16,
     precisionGoal: PRECISION_GOALS.compact,
     requiredNodeCount: 1,
@@ -317,7 +318,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p17',
-    title: 'Шаги',
+    title: t('levels.p17.title'),
     difficulty: 17,
     precisionGoal: PRECISION_GOALS.compact,
     requiredNodeCount: 1,
@@ -332,7 +333,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p18',
-    title: 'Рукоять',
+    title: t('levels.p18.title'),
     difficulty: 18,
     precisionGoal: PRECISION_GOALS.compact,
     requiredNodeCount: 1,
@@ -347,9 +348,9 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p19',
-    title: 'Тихая стенка',
+    title: t('levels.p19.title'),
     difficulty: 19,
-    hint: 'Проведите линию через оба жёлтых узла и не зацепите стенку.',
+    hint: t('levels.p19.hint'),
     precisionGoal: PRECISION_GOALS.tight,
     requiredNodeCount: 2,
     mask: [
@@ -364,7 +365,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p20',
-    title: 'Сквозняк',
+    title: t('levels.p20.title'),
     difficulty: 20,
     precisionGoal: PRECISION_GOALS.tight,
     requiredNodeCount: 2,
@@ -380,7 +381,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p21',
-    title: 'Левый упор',
+    title: t('levels.p21.title'),
     difficulty: 21,
     precisionGoal: PRECISION_GOALS.tight,
     requiredNodeCount: 2,
@@ -396,7 +397,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p22',
-    title: 'Отсечка',
+    title: t('levels.p22.title'),
     difficulty: 22,
     precisionGoal: PRECISION_GOALS.tight,
     requiredNodeCount: 2,
@@ -412,7 +413,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p23',
-    title: 'Сужение',
+    title: t('levels.p23.title'),
     difficulty: 23,
     precisionGoal: PRECISION_GOALS.tight,
     requiredNodeCount: 2,
@@ -428,7 +429,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p24',
-    title: 'Трапеция',
+    title: t('levels.p24.title'),
     difficulty: 24,
     precisionGoal: PRECISION_GOALS.tight,
     requiredNodeCount: 2,
@@ -444,7 +445,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p25',
-    title: 'Ложный простор',
+    title: t('levels.p25.title'),
     difficulty: 25,
     precisionGoal: PRECISION_GOALS.strict,
     requiredNodeCount: 2,
@@ -460,7 +461,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p26',
-    title: 'Двойной обход',
+    title: t('levels.p26.title'),
     difficulty: 26,
     precisionGoal: PRECISION_GOALS.strict,
     requiredNodeCount: 2,
@@ -476,9 +477,9 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p27',
-    title: 'Отметка',
+    title: t('levels.p27.title'),
     difficulty: 27,
-    hint: 'Теперь опор больше: маршрут важен не меньше площади.',
+    hint: t('levels.p27.hint'),
     precisionGoal: PRECISION_GOALS.strict,
     requiredNodeCount: 3,
     mask: [
@@ -493,7 +494,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p28',
-    title: 'Резкий крюк',
+    title: t('levels.p28.title'),
     difficulty: 28,
     precisionGoal: PRECISION_GOALS.strict,
     requiredNodeCount: 3,
@@ -509,7 +510,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p29',
-    title: 'Окошко слева',
+    title: t('levels.p29.title'),
     difficulty: 29,
     precisionGoal: PRECISION_GOALS.strict,
     requiredNodeCount: 3,
@@ -525,7 +526,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p30',
-    title: 'Ступень вниз',
+    title: t('levels.p30.title'),
     difficulty: 30,
     precisionGoal: PRECISION_GOALS.strict,
     requiredNodeCount: 3,
@@ -541,7 +542,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p31',
-    title: 'Шпиль',
+    title: t('levels.p31.title'),
     difficulty: 31,
     precisionGoal: PRECISION_GOALS.sharp,
     requiredNodeCount: 3,
@@ -557,7 +558,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p32',
-    title: 'Плотный поворот',
+    title: t('levels.p32.title'),
     difficulty: 32,
     precisionGoal: PRECISION_GOALS.sharp,
     requiredNodeCount: 3,
@@ -573,7 +574,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p33',
-    title: 'Левый шум',
+    title: t('levels.p33.title'),
     difficulty: 33,
     precisionGoal: PRECISION_GOALS.sharp,
     requiredNodeCount: 3,
@@ -589,7 +590,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p34',
-    title: 'Правый шум',
+    title: t('levels.p34.title'),
     difficulty: 34,
     precisionGoal: PRECISION_GOALS.sharp,
     requiredNodeCount: 3,
@@ -605,7 +606,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p35',
-    title: 'Выступ',
+    title: t('levels.p35.title'),
     difficulty: 35,
     precisionGoal: PRECISION_GOALS.sharp,
     requiredNodeCount: 3,
@@ -621,7 +622,7 @@ export const PATH_LEVELS = [
   }),
   prepareLevel({
     id: 'p36',
-    title: 'Чистый разрез',
+    title: t('levels.p36.title'),
     difficulty: 36,
     precisionGoal: PRECISION_GOALS.sharp,
     requiredNodeCount: 3,

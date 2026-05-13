@@ -182,6 +182,10 @@ class YandexSdkAdapter implements PlatformSdk {
     return this.language;
   }
 
+  getPlatformLanguage(): string | undefined {
+    return this.rawLanguage;
+  }
+
   startGameplay(): void {
     this.instance.features?.GameplayAPI?.start?.();
     this.logger.info('sdk', 'Вызван GameplayAPI.start().');

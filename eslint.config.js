@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'coverage', 'output', 'promo', 'public/generated'],
+    ignores: ['**/dist/**', '**/coverage/**', '**/output/**', 'g7_orbit/**', 'promo/**', 'public/generated/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

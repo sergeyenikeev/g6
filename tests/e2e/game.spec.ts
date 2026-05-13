@@ -33,6 +33,47 @@ test('blocks the browser context menu on right click', async ({ page }) => {
   expect(prevented).toBe(true);
 });
 
+test('blocks browser selection and dragging inside the game surface', async ({ page }) => {
+  await page.locator('[data-action="play"]').click();
+  await page.locator('[data-action="path"]').click();
+
+  const blocked = await page.evaluate(() => {
+    const app = document.querySelector('#app');
+    const canvas = document.querySelector('[data-role="board-canvas"]');
+    if (!app || !canvas) {
+      throw new Error('Game surface was not rendered.');
+    }
+
+    const fire = (target: Element, eventName: string) => {
+      const event = new Event(eventName, { bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const contextMenu = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 });
+    canvas.dispatchEvent(contextMenu);
+
+    const canvasStyle = window.getComputedStyle(canvas);
+
+    return {
+      appSelectStart: fire(app, 'selectstart'),
+      canvasSelectStart: fire(canvas, 'selectstart'),
+      canvasDragStart: fire(canvas, 'dragstart'),
+      canvasContextMenu: contextMenu.defaultPrevented,
+      canvasTouchAction: canvasStyle.touchAction,
+      canvasUserSelect: canvasStyle.userSelect,
+    };
+  });
+
+  expect(blocked).toMatchObject({
+    appSelectStart: true,
+    canvasSelectStart: true,
+    canvasDragStart: true,
+    canvasContextMenu: true,
+    canvasTouchAction: 'none',
+    canvasUserSelect: 'none',
+  });
+});
+
 test('keeps gameplay readable across desktop resolutions', async ({ page }) => {
   for (const viewport of resolutions) {
     await page.setViewportSize(viewport);

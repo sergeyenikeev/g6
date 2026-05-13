@@ -4,6 +4,9 @@ import http from 'node:http';
 
 import { chromium } from '@playwright/test';
 
+/** Должно совпадать с `<title>` в index.html (требование Яндекс Игр 5.1.3). */
+const GAME_TITLE = 'Замкни контур: Вырежи лишнее';
+
 const distDir = path.resolve('dist');
 const promoDir = path.resolve('promo');
 const shotsDir = path.join(promoDir, 'screenshots');
@@ -54,23 +57,20 @@ async function renderPoster(browserInstance) {
         position: relative;
         overflow: hidden;
         background:
-          radial-gradient(circle at top right, rgba(121, 211, 255, 0.35), transparent 28%),
+          linear-gradient(90deg, rgba(16, 37, 63, 0.08), transparent 44%),
           linear-gradient(135deg, #f6fbff 0%, #d6e2ed 100%);
       }
       .board {
         position: absolute;
-        left: 34px;
-        top: 96px;
-        width: 416px;
-        height: 286px;
-        border-radius: 30px;
+        left: 0;
+        top: 70px;
+        width: 462px;
+        height: 330px;
         background: linear-gradient(180deg, #17385a, #10253f);
-        box-shadow: 0 18px 42px rgba(13, 28, 44, 0.18);
       }
       .grid {
         position: absolute;
-        inset: 20px;
-        border-radius: 24px;
+        inset: 24px;
         background:
           linear-gradient(rgba(216, 241, 255, 0.08) 1px, transparent 1px) 0 0 / 50px 50px,
           linear-gradient(90deg, rgba(216, 241, 255, 0.08) 1px, transparent 1px) 0 0 / 50px 50px;
@@ -82,7 +82,6 @@ async function renderPoster(browserInstance) {
         width: 150px;
         height: 150px;
         border: 10px solid #79d3ff;
-        border-radius: 8px;
         box-shadow: 0 0 0 10px rgba(121, 211, 255, 0.18) inset;
       }
       .dot {
@@ -103,13 +102,12 @@ async function renderPoster(browserInstance) {
         top: 190px;
         background: #ff8e6b;
         transform: rotate(45deg);
-        border-radius: 6px;
       }
       .title {
         position: absolute;
-        right: 38px;
-        top: 72px;
-        width: 286px;
+        right: 30px;
+        top: 74px;
+        width: 288px;
         color: #10253f;
       }
       h1 {
@@ -117,43 +115,38 @@ async function renderPoster(browserInstance) {
         font-size: 48px;
         line-height: 0.95;
       }
-      p {
-        margin: 0 0 24px;
-        color: #4f6277;
-        font-size: 22px;
-        line-height: 1.35;
-      }
-      .chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 18px;
-        border-radius: 999px;
-        background: rgba(16, 37, 63, 0.08);
-        color: #10253f;
-        font-weight: 700;
-      }
       .icon-wrap {
         width: 512px;
         height: 512px;
-        display: grid;
-        place-items: center;
-        background:
-          radial-gradient(circle at top right, rgba(121, 211, 255, 0.35), transparent 28%),
-          linear-gradient(135deg, #f6fbff 0%, #d6e2ed 100%);
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(180deg, #17385a, #10253f);
       }
       .icon-panel {
-        width: 376px;
-        height: 376px;
-        border-radius: 72px;
-        position: relative;
-        background: linear-gradient(180deg, #17385a, #10253f);
-        box-shadow: 0 22px 54px rgba(13, 28, 44, 0.2);
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(rgba(216, 241, 255, 0.1) 1px, transparent 1px) 0 0 / 64px 64px,
+          linear-gradient(90deg, rgba(216, 241, 255, 0.1) 1px, transparent 1px) 0 0 / 64px 64px;
       }
-      .icon-panel .loop { left: 80px; top: 78px; width: 136px; height: 136px; border-width: 14px; }
-      .icon-panel .dot.a { left: 121px; top: 124px; }
-      .icon-panel .dot.b { left: 169px; top: 124px; }
-      .icon-panel .hazard { left: 258px; top: 202px; width: 42px; height: 42px; }
+      .icon-panel .loop { left: 116px; top: 118px; width: 172px; height: 172px; border-width: 16px; }
+      .icon-panel .dot.a { left: 170px; top: 178px; width: 34px; height: 34px; }
+      .icon-panel .dot.b { left: 230px; top: 178px; width: 34px; height: 34px; }
+      .icon-panel .hazard { left: 352px; top: 298px; width: 52px; height: 52px; }
+      .icon-title {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 20px 16px 22px;
+        background: linear-gradient(180deg, transparent, rgba(16, 37, 63, 0.88));
+        color: #e8f4ff;
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1.12;
+        text-align: center;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      }
     </style>
     <div class="cover" id="cover">
       <div class="board">
@@ -164,9 +157,7 @@ async function renderPoster(browserInstance) {
         <div class="hazard"></div>
       </div>
       <div class="title">
-        <h1>Замкни контур:<br>Вырежи лишнее</h1>
-        <p>Логическая отсечка по узлам сетки. Чисто, быстро, без лишнего шума.</p>
-        <div class="chip">Синие внутри • Красные снаружи</div>
+        <h1>${GAME_TITLE.replace(': ', ':<br>')}</h1>
       </div>
     </div>
     <div class="icon-wrap" id="icon" style="display:none">
@@ -176,6 +167,7 @@ async function renderPoster(browserInstance) {
         <div class="dot b"></div>
         <div class="hazard"></div>
       </div>
+      <div class="icon-title">${GAME_TITLE.replace(': ', ':<br>')}</div>
     </div>
   `);
 

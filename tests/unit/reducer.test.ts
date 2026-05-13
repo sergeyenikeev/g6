@@ -40,6 +40,7 @@ describe('app reducer', () => {
     const completed = appReducer(started, {
       type: 'complete-level',
       totalScore: 1500,
+      notice: 'Почти идеально.',
       result: {
         levelId: 'p01',
         mode: 'path',

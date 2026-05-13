@@ -1,5 +1,6 @@
 import { canonicalSegmentKey, cellKey, clamp, collectBoundaryContour, isConnectedCellSet, pointKey } from './geometry';
 import type { GridCell, GridPoint, PrecisionGoal, PreparedLevel, Segment } from './types';
+import { t } from '../localization/i18n';
 
 interface RandomGenerator {
   (): number;
@@ -23,7 +24,7 @@ export function createEndlessLevel(seed: number, stage: number): PreparedLevel {
 
   return {
     id: `endless-${seed}`,
-    title: `Серия ${stage + 1}`,
+    title: t('levels.endlessTitle', { 0: stage + 1 }),
     width,
     height,
     difficulty: 8 + stage,

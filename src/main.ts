@@ -1,12 +1,15 @@
 import './style.css';
 import { AppController } from './app/controller';
+import { t } from './localization/i18n';
 
-function preventBrowserContextMenu(event: MouseEvent): void {
+function preventBrowserDefault(event: Event): void {
   event.preventDefault();
 }
 
-window.addEventListener('contextmenu', preventBrowserContextMenu, { capture: true });
-document.addEventListener('contextmenu', preventBrowserContextMenu, { capture: true });
+for (const eventName of ['contextmenu', 'selectstart', 'dragstart'] as const) {
+  window.addEventListener(eventName, preventBrowserDefault, { capture: true });
+  document.addEventListener(eventName, preventBrowserDefault, { capture: true });
+}
 
 type BootWindow = Window & {
   __konturBootFatal?: unknown;
@@ -15,7 +18,7 @@ type BootWindow = Window & {
 const root = document.querySelector<HTMLElement>('#app');
 
 if (!root) {
-  throw new Error('Корневой контейнер приложения не найден.');
+  throw new Error(t('loading.rootMissing'));
 }
 
 const rootElement = root;
@@ -28,8 +31,8 @@ function renderBootError(error: unknown) {
     <div class="shell loading-screen">
       <section class="loading-card">
         <div class="loading-mark" aria-hidden="true"></div>
-        <h1>Не удалось запустить игру</h1>
-        <p>Обновите страницу и попробуйте ещё раз.</p>
+        <h1>${t('loading.bootErrorTitle')}</h1>
+        <p>${t('loading.bootErrorText')}</p>
       </section>
     </div>
   `;
@@ -38,6 +41,6 @@ function renderBootError(error: unknown) {
 void AppController.bootstrap(rootElement).catch((error) => {
   const bootWindow = window as BootWindow;
   bootWindow.__konturBootFatal = error;
-  console.error('[boot] Не удалось запустить игру.', error);
+  console.error(`[boot] ${t('loading.bootErrorTitle')}.`, error);
   renderBootError(error);
 });

@@ -10,6 +10,7 @@ export interface PlatformSdk {
   init(): Promise<void>;
   loadingReady(): void;
   getLanguage(): SupportedLanguage;
+  getPlatformLanguage(): string | undefined;
   startGameplay(): void;
   stopGameplay(): void;
   showFullscreenAdv(): Promise<FullscreenAdResult>;

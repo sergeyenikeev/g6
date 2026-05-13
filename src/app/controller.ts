@@ -16,8 +16,7 @@ import type { GridPoint, LevelResultSnapshot, Mode, PreparedLevel, SaveData, Sav
 import { installGlobalErrorHooks } from '../debug/errorHooks';
 import { createLogger } from '../debug/logger';
 import { PATH_LEVELS } from '../levels/pathLevels';
-import { loadLocalization } from '../localization/i18n';
-import { STRINGS } from '../localization/strings';
+import { getLocalization, setLocalizationLanguage, t } from '../localization/i18n';
 import { createDefaultSave, loadSave, resetSave, saveSave } from '../storage/saveStore';
 import { MockYandexSdk } from '../sdk/mockYandex';
 import { createPlatformSdk } from '../sdk/yandexSdk';
@@ -67,11 +66,12 @@ export class AppController {
     this.view.render(this.state);
     this.sdk = await createPlatformSdk(this.logger);
     await this.sdk.init();
-    const localization = loadLocalization(this.sdk.getLanguage());
-    document.documentElement.lang = localization.language;
+    const language = setLocalizationLanguage(this.sdk.getPlatformLanguage());
+    document.documentElement.lang = language;
     this.logger.info('sdk', 'Локализация загружена.', {
-      language: localization.language,
-      titleLength: localization.strings.title.length,
+      platformLanguage: this.sdk.getPlatformLanguage() ?? language,
+      language,
+      titleLength: t('title').length,
     });
     const save = loadSave();
     this.audio.setPreferences(save.preferences);
@@ -144,9 +144,36 @@ export class AppController {
       this.canvasCleanup = null;
     }
 
-    const onPointerDown = (event: PointerEvent) => this.handlePointerDown(event);
-    const onPointerMove = (event: PointerEvent) => this.handlePointerMove(event);
-    const onPointerUp = () => {
+    const capturePointer = (event: PointerEvent) => {
+      if (event.currentTarget instanceof HTMLCanvasElement && !event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }
+    };
+    const releasePointer = (event: PointerEvent) => {
+      if (event.currentTarget instanceof HTMLCanvasElement && event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      event.preventDefault();
+      capturePointer(event);
+      this.handlePointerDown(event);
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      event.preventDefault();
+      this.handlePointerMove(event);
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      event.preventDefault();
+      releasePointer(event);
+      this.pointerDrawing = false;
+    };
+    const onPointerCancel = (event: PointerEvent) => {
+      event.preventDefault();
+      releasePointer(event);
+      this.pointerDrawing = false;
+    };
+    const onLostPointerCapture = () => {
       this.pointerDrawing = false;
     };
     const onContextMenu = (event: MouseEvent) => {
@@ -157,12 +184,16 @@ export class AppController {
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointerleave', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerCancel);
+    canvas.addEventListener('lostpointercapture', onLostPointerCapture);
     canvas.addEventListener('contextmenu', onContextMenu);
     this.canvasCleanup = () => {
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointerleave', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerCancel);
+      canvas.removeEventListener('lostpointercapture', onLostPointerCapture);
       canvas.removeEventListener('contextmenu', onContextMenu);
     };
   }
@@ -199,7 +230,7 @@ export class AppController {
       level,
       contour: [],
       hoverNode: null,
-      notice: STRINGS.game.ready,
+      notice: t('game.ready'),
       noticeTone: 'neutral',
       totalScore,
       endlessSeed,
@@ -208,6 +239,10 @@ export class AppController {
   }
 
   private handlePointerDown(event: PointerEvent): void {
+    if (event.button !== 0) {
+      return;
+    }
+
     if (!this.state.session || this.state.screen !== 'game' || this.state.paused) {
       return;
     }
@@ -235,7 +270,7 @@ export class AppController {
       this.dispatch({
         type: 'update-contour',
         contour: [node],
-        notice: STRINGS.game.ready,
+        notice: t('game.ready'),
         noticeTone: 'neutral',
       });
       return;
@@ -281,7 +316,7 @@ export class AppController {
       this.dispatch({
         type: 'update-contour',
         contour: contour.slice(0, -1),
-        notice: STRINGS.game.ready,
+        notice: t('game.ready'),
         noticeTone: 'neutral',
       });
       return;
@@ -309,7 +344,7 @@ export class AppController {
     this.dispatch({
       type: 'update-contour',
       contour: nextContour,
-      notice: STRINGS.game.ready,
+      notice: t('game.ready'),
       noticeTone: 'neutral',
     });
   }
@@ -368,7 +403,12 @@ export class AppController {
     const updatedSave = this.mergeSaveAfterWin(result, validation.score);
     this.dispatch({ type: 'set-save', save: updatedSave });
     this.dispatch({ type: 'set-ad-policy', adPolicy: registerLevelCompletion(this.state.adPolicy) });
-    this.dispatch({ type: 'complete-level', result, totalScore: score });
+    this.dispatch({
+      type: 'complete-level',
+      result,
+      totalScore: score,
+      notice: result.medal === 'золото' ? t('result.perfect') : t('result.saved'),
+    });
     saveSave(updatedSave);
   }
 
@@ -476,7 +516,7 @@ export class AppController {
     this.dispatch({
       type: 'update-contour',
       contour: [],
-      notice: STRINGS.game.ready,
+      notice: t('game.ready'),
       noticeTone: 'neutral',
     });
   }
@@ -489,7 +529,7 @@ export class AppController {
     this.dispatch({
       type: 'update-contour',
       contour: this.state.session.contour.slice(0, -1),
-      notice: STRINGS.game.ready,
+      notice: t('game.ready'),
       noticeTone: 'neutral',
     });
   }
@@ -512,7 +552,7 @@ export class AppController {
     const save = resetSave();
     this.audio.setPreferences(save.preferences);
     this.dispatch({ type: 'set-save', save });
-    this.dispatch({ type: 'set-notice', notice: STRINGS.settings.resetConfirm, noticeTone: 'success' });
+    this.dispatch({ type: 'set-notice', notice: t('settings.resetConfirm'), noticeTone: 'success' });
   }
 
   private setPaused(paused: boolean): void {
@@ -569,7 +609,7 @@ export class AppController {
     (window as typeof window & { __konturTestApi?: unknown }).__konturTestApi = {
       state: () => this.state,
       layout: () => this.view.layoutMetrics(),
-      strings: () => STRINGS,
+      strings: () => getLocalization().strings,
       solveCurrentLevel: () => {
         if (!this.state.session) {
           return false;
@@ -592,10 +632,10 @@ export class AppController {
 
 function messageForValidation(validation: ReturnType<typeof validateContour>): string {
   if (validation.reason === 'missed-required-node') {
-    return `${STRINGS.status.missedRequiredNode}: ${validation.missedRequiredNodes}.`;
+    return `${t('status.missedRequiredNode')}: ${validation.missedRequiredNodes}.`;
   }
   if (validation.reason === 'missed-required-edge') {
-    return `${STRINGS.status.missedRequiredEdge}: ${validation.missedRequiredEdges}.`;
+    return `${t('status.missedRequiredEdge')}: ${validation.missedRequiredEdges}.`;
   }
   return messageForReason(validation.reason);
 }
@@ -603,32 +643,32 @@ function messageForValidation(validation: ReturnType<typeof validateContour>): s
 function messageForReason(reason: ReturnType<typeof validateContour>['reason'] | undefined): string {
   switch (reason) {
     case 'missed-target':
-      return STRINGS.status.missedTarget;
+      return t('status.missedTarget');
     case 'contains-hazard':
-      return STRINGS.status.containedHazard;
+      return t('status.containedHazard');
     case 'too-loose':
-      return STRINGS.status.tooLoose;
+      return t('status.tooLoose');
     case 'missed-required-node':
-      return STRINGS.status.missedRequiredNode;
+      return t('status.missedRequiredNode');
     case 'missed-required-edge':
-      return STRINGS.status.missedRequiredEdge;
+      return t('status.missedRequiredEdge');
     case 'blocked-edge':
-      return STRINGS.status.blockedEdge;
+      return t('status.blockedEdge');
     case 'blocked-node':
-      return STRINGS.status.blockedNode;
+      return t('status.blockedNode');
     case 'self-touch':
-      return STRINGS.status.selfTouch;
+      return t('status.selfTouch');
     case 'invalid-step':
-      return STRINGS.status.invalidStep;
+      return t('status.invalidStep');
     default:
-      return STRINGS.game.ready;
+      return t('game.ready');
   }
 }
 
 function getPathLevel(index: number): PreparedLevel {
   const level = PATH_LEVELS[Math.min(index, PATH_LEVELS.length - 1)];
   if (!level) {
-    throw new Error('Путь уровней не найден.');
+    throw new Error(t('status.pathMissing'));
   }
   return level;
 }
